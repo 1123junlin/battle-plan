@@ -95,9 +95,9 @@ const STAGE={pool:'互動中',biz:'談制度',sale:'轉銷售',partner:'已成�
 const LV={高:'高：很熟，可直接約',中:'中：有交情，先暖身',低:'低：不熟，慢慢來'};
 const STEPS=[['inv','已邀約談制度',''],['abc','完成 ABC','上線 A＋我 B＋朋友 C 一起談'],['s1','確認課程','UBP → 地研 → B5'],['s2','約團隊活動','聚會／UFO'],['s3','約見面／保養','拿書＋解決 QA'],['s4','約填寫','居家購物清單']];
 const INFO=[['bd','生日','例如 5/20 或 1990/5/20'],['home','戶籍地','縣市或地址'],['_loc','居住地','縣市或地址'],['tel','電話',''],['line','LINE 名稱或 ID',''],['mail','Email','']];
-const FORM=[['fam','F 家庭','婚姻、小孩、家人狀況'],['job','O 職業','工作內容、年資、薪水'],['rec','R 休閒','興趣、運動、旅遊'],['money','M 財務','理財習慣、目前的壓力或目標'],['health','H 健康','睡眠、飲食、在意的健康問題'],['shop','S 購物習慣','常買什麼、在哪裡買']];
+const FORM=[['fam','F 家庭','婚姻、小孩、家人狀況'],['job','O 職業','工作內容、年資、薪水'],['rec','R 休閒','興趣、運動、旅遊'],['money','M 金錢觀','理財習慣、對賺錢的想法'],['health','H 健康','睡眠、飲食、在意的健康問題'],['dream','D 夢想','想完成的事、想過的生活']];
 const infoN=p=>[...INFO,...FORM].filter(([k])=>k==='_loc'?p.loc:A(p.id)[k]).length;
-const infoF=p=>{const a=A(p.id),D=`data-id="${esc(p.id)}"`;return`<div class="two">${INFO.map(([k,l,h])=>`<label>${l}<input id="i-${k}" ${k==='_loc'?'data-f="base" data-k="loc"':`data-f="act" data-k="${k}"`} ${D} ${k==='tel'?'type="tel"':k==='mail'?'type="email"':''} value="${esc(k==='_loc'?p.loc:a[k])}" placeholder="${h}"></label>`).join('')}</div><h3>FORMHS</h3>${FORM.map(([k,l,h])=>`<label>${l}<textarea id="i-${k}" rows="2" data-f="act" data-k="${k}" ${D} placeholder="${h}">${esc(a[k])}</textarea></label>`).join('')}`};
+const infoF=p=>{const a=A(p.id),D=`data-id="${esc(p.id)}"`;return`<div class="two">${INFO.map(([k,l,h])=>`<label>${l}<input id="i-${k}" ${k==='_loc'?'data-f="base" data-k="loc"':`data-f="act" data-k="${k}"`} ${D} ${k==='tel'?'type="tel"':k==='mail'?'type="email"':''} value="${esc(k==='_loc'?p.loc:a[k])}" placeholder="${h}"></label>`).join('')}</div><h3>FORMHD</h3>${FORM.map(([k,l,h])=>`<label>${l}<textarea id="i-${k}" rows="2" data-f="act" data-k="${k}" ${D} placeholder="${h}">${esc(a[k])}</textarea></label>`).join('')}`};
 const MS=[1,3,7,14,21],CH=150;
 const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',pickFor:null,pq:''};
 let roster={},acts={},days={},root=null,ready=false,P=new Map(),dead='';
