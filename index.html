@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>作戰計劃</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="作戰計劃">
+<meta name="theme-color" content="#24446b">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11161d);--ink:light-dark(#1c2633,#e9eef4);--mut:light-dark(#566372,#a5b1bf);--line:light-dark(#d5dce4,#334050);--soft:light-dark(#f1f4f8,#1a222c);--sun:light-dark(#24446b,#1d3350);--sunink:#fff;--act:light-dark(#24578f,#9cc3f0);--on:light-dark(#fff,#11202f);--red:light-dark(#b3261e,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:92px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,6vw,44px);line-height:1.1;font-weight:900}h2{font-size:23px;line-height:1.3;font-weight:900}h3{font-size:19px;line-height:1.35;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:46px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+button.p{background:var(--act);border-color:var(--act);color:var(--on);font-weight:700}
+button.t{border-color:transparent;background:none;color:var(--act);padding-inline:8px}
+button.d{color:var(--red)}
+button[aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act);font-weight:700}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}
+textarea{resize:vertical;display:block}input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+label{display:block;font-size:15px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px;font-size:17px;color:var(--ink)}
+a{color:var(--act)}.mut{color:var(--mut);font-size:15px}
+.wrap{max-width:900px;margin:auto;padding-inline:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+.stack{display:grid;gap:14px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sun);color:var(--sunink);padding:22px 0 20px}
+header .big{font-size:18px;font-weight:700}
+header :focus-visible{outline-color:#fff}
+#save{font-size:15px;font-weight:500}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+#week button{background:none;border:2px solid transparent;color:var(--sunink);padding:8px 0 10px;display:grid;justify-items:center;gap:5px;line-height:1.2;font-size:16px}
+#week button small{font-size:14px}#week button[aria-pressed=true]{background:var(--sunink);color:var(--sun)}
+#week button.now{border-color:var(--sunink)}#week button:disabled{opacity:.5}
+#week i{display:block;width:clamp(20px,6vw,46px);height:11px;border:2px solid currentColor;border-radius:3px}#week i.on{background:currentColor}
+main{padding-block:26px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);z-index:5}
+nav div{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px 10px}
+nav button{border:0;padding:8px 2px;font-size:17px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.card.done{background:var(--soft)}
+.name{border:0;background:none;padding:0;min-height:44px;font-size:21px;font-weight:900;text-align:start;overflow-wrap:anywhere}
+.tag{font-size:15px;border-radius:6px;background:var(--soft);padding:2px 9px}.done .tag{background:var(--bg)}.tag.lv,.done .tag.lv{background:light-dark(#d9e6f5,#2b4868);color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:6px 13px;font-size:16px}
+.li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.li .name{font-size:18px;font-weight:700;flex:1}
+.steps{display:grid;gap:8px}.steps button{text-align:start;display:flex;justify-content:space-between;gap:10px}
+.miles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.miles button{padding:6px 0;line-height:1.25;font-size:16px}.miles small{display:block;font-size:14px;font-weight:400}
+.miles .due{border-color:var(--red);color:var(--red)}
+.empty{background:var(--soft);border-radius:14px;padding:22px 18px;display:grid;gap:12px}
+ol{margin:0;padding-inline-start:1.4em}li{margin-block:4px}
+dialog{width:min(640px,100%);max-width:100%;max-height:94%;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);padding:18px 16px 30px;overflow-y:auto}
+@media(min-width:700px){dialog{margin:auto;border-radius:18px;padding:24px}}dialog::backdrop{background:#0009}
+dialog hr{border:0;border-top:1.5px solid var(--line);margin:4px 0;width:100%}
+#toast{position:fixed;inset:auto 16px 92px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:9}
+#toast[hidden]{display:none}#toast button{background:none;border:0;color:light-dark(#a9cdf5,#24578f);font-weight:700}
+.bulk{background:var(--bg);border-block:1.5px solid var(--line);padding:12px 0;z-index:3}
+</style>
+<header><div class="wrap">
+<div class="row sp"><h1>作戰計劃</h1><span id="save" role="status"></span></div>
+<p class="big" id="sum">正在載入你的名單</p>
+<div id="week"></div>
+</div></header>
+<main class="wrap stack" id="app"></main>
+<nav aria-label="主選單"><div id="nav"></div></nav>
+<dialog id="dlg" aria-label="詳細資料"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".json,.zip,application/json,application/zip" multiple hidden>
+<script src="config.js?v=1"></script>
+<script src="cloud.js?v=1"></script>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const today=()=>key(new Date()),wk=k=>add(k,-((parse(k).getDay()+1)%7)),md=k=>k?(+k.slice(5,7))+'/'+(+k.slice(8)):'';
+const DOW='日一二三四五六',uidOf=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const TYPES=[['msg','訊息互動'],['meet','見面互動'],['care','保養／ABC'],['bv','分享 BV／iBV']];
+const SIG=[['reply','有回，聊得起來'],['see','願意見面或吃飯'],['prod','對產品有興趣'],['job','對工作或收入不滿意'],['none','沒回應']];
+const STAGE={pool:'互動中',biz:'談制度',sale:'轉銷售',partner:'已成為夥伴',hold:'先放著',stop:'不再聯絡'};
+const LV={高:'高：很熟，可直接約',中:'中：有交情，先暖身',低:'低：不熟，慢慢來'};
+const STEPS=[['inv','已邀約談制度',''],['abc','完成 ABC','上線 A＋我 B＋朋友 C 一起談'],['s1','確認課程','UBP → 地研 → B5'],['s2','約團隊活動','聚會／UFO'],['s3','約見面／保養','拿書＋解決 QA'],['s4','約填寫','居家購物清單']];
+const INFO=[['bd','生日','例如 5/20 或 1990/5/20'],['home','戶籍地','縣市或地址'],['_loc','居住地','縣市或地址'],['tel','電話',''],['line','LINE 名稱或 ID',''],['mail','Email','']];
+const FORM=[['fam','F 家庭','婚姻、小孩、家人狀況'],['job','O 職業','工作內容、年資、薪水'],['rec','R 休閒','興趣、運動、旅遊'],['money','M 財務','理財習慣、目前的壓力或目標'],['health','H 健康','睡眠、飲食、在意的健康問題'],['shop','S 購物習慣','常買什麼、在哪裡買']];
+const infoN=p=>[...INFO,...FORM].filter(([k])=>k==='_loc'?p.loc:A(p.id)[k]).length;
+const infoF=p=>{const a=A(p.id),D=`data-id="${esc(p.id)}"`;return`<div class="two">${INFO.map(([k,l,h])=>`<label>${l}<input id="i-${k}" ${k==='_loc'?'data-f="base" data-k="loc"':`data-f="act" data-k="${k}"`} ${D} ${k==='tel'?'type="tel"':k==='mail'?'type="email"':''} value="${esc(k==='_loc'?p.loc:a[k])}" placeholder="${h}"></label>`).join('')}</div><h3>FORMHS</h3>${FORM.map(([k,l,h])=>`<label>${l}<textarea id="i-${k}" rows="2" data-f="act" data-k="${k}" ${D} placeholder="${h}">${esc(a[k])}</textarea></label>`).join('')}`};
+const MS=[1,3,7,14,21],CH=150;
+const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',pickFor:null,pq:''};
+let roster={},acts={},days={},root=null,ready=false,P=new Map(),dead='';
+
+/* ---------- 儲存 ---------- */
+const pend=new Map(),busy=new Set();let failed=false;
+const src={roster:()=>roster,act:()=>acts,days:()=>days};
+function status(){$('save').textContent=!ready?'':failed?'有資料沒存到，會再試':pend.size||busy.size?'儲存中':'已儲存'}
+function save(c,id){const k=c+'/'+id;clearTimeout(pend.get(k));pend.set(k,setTimeout(()=>flush(k),350));status()}
+async function flush(k,n=0){
+  if(busy.has(k)){clearTimeout(pend.get(k));pend.set(k,setTimeout(()=>flush(k),300));return}
+  clearTimeout(pend.get(k));pend.delete(k);busy.add(k);
+  const i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1),v=src[c]()[id],ref=root.collection(c).doc(id);
+  try{v?await ref.set(JSON.parse(JSON.stringify(v))):await ref.delete();busy.delete(k);if(!pend.size)failed=false}
+  catch(e){busy.delete(k);failed=true;if(!pend.has(k))pend.set(k,setTimeout(()=>flush(k,n+1),Math.min(60000,1500*2**n)));
+    if(e?.code==='quota_exceeded')toast('儲存空間已滿，請先匯出備份並刪除一些名單');
+    if(['revoked','not_granted'].includes(e?.code))toast('連線中斷，剛才的內容還沒存到，請重新開啟頁面')}
+  status()}
+addEventListener('visibilitychange',()=>{if(document.hidden)for(const k of[...pend.keys()])flush(k)});
+
+/* ---------- 資料 ---------- */
+const index=()=>{P=new Map();for(const c of Object.keys(roster).sort())for(const p of roster[c].p||[])P.set(p.id,Object.assign(p,{_c:c}))};
+const A=id=>acts[id]||{},stage=id=>{const a=A(id);return a.stage==='hold'&&a.until&&a.until<=today()?'pool':a.stage||'pool'};
+const edit=(id,f)=>{const a=acts[id]=structuredClone(acts[id]||{});f(a);save('act',id)};
+const base=(id,o)=>{const p=P.get(id);if(!p)return;Object.assign(p,o);save('roster',p._c)};
+const logOf=(id,d)=>(A(id).logs||[]).find(l=>l.d===d),did=l=>!!(l&&((l.t||[]).length||(l.s||[]).length));
+const last=id=>(A(id).logs||[]).filter(did).reduce((m,l)=>l.d>m?l.d:m,'');
+const editLog=(id,d,f)=>edit(id,a=>{a.logs=a.logs||[];let l=a.logs.find(x=>x.d===d);if(!l)a.logs.push(l={d,t:[],s:[],n:''});f(l)});
+const groups=()=>[...new Set([...P.values()].map(p=>p.g).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
+function choose(day,n,skip){
+  const t=[...P.values()].filter(p=>!skip.has(p.id)&&stage(p.id)==='pool'&&(!last(p.id)||last(p.id)<=add(day,-7)));
+  const r={高:0,中:1,低:3};t.forEach(p=>p._k=[r[p.lv]??2,last(p.id),hash(day+p.id)]);
+  t.sort((a,b)=>a._k[0]-b._k[0]||(a._k[1]<b._k[1]?-1:a._k[1]>b._k[1]?1:0)||a._k[2]-b._k[2]);
+  const out=[],gs=new Set();
+  for(const p of t)if(out.length<n&&(!p.g||!gs.has(p.g))){out.push(p);gs.add(p.g)}
+  for(const p of t)if(out.length<n&&!out.includes(p))out.push(p);
+  t.forEach(p=>delete p._k);return out.map(p=>p.id)}
+const picks=d=>(days[d]?.p||[]).filter(i=>P.has(i));
+const recent=d=>{const s=new Set();for(let i=-6;i<=6;i++)for(const x of days[add(d,i)]?.p||[])s.add(x);return s};
+function addPeople(list,g){
+  const seen=new Set([...P.values()].map(p=>p.src+'|'+(p.u||p.n)));let n=0,c=Object.keys(roster).sort().pop()||'c000';const hit=new Set();
+  for(const x of list){const k=x.src+'|'+(x.u||x.n);if(!x.n||seen.has(k))continue;seen.add(k);
+    roster[c]??={p:[]};if(roster[c].p.length>=CH){c='c'+String(+c.slice(1)+1).padStart(3,'0');roster[c]={p:[]}}
+    roster[c].p.push({id:uidOf(),n:x.n.slice(0,80),src:x.src,u:x.u||'',g:g||'',loc:'',lv:''});hit.add(c);n++}
+  hit.forEach(k=>save('roster',k));index();return n}
+function remove(ids){const s=new Set(ids),hit=new Set();for(const i of s){const p=P.get(i);if(p)hit.add(p._c);if(acts[i]){delete acts[i];save('act',i)}}
+  hit.forEach(c=>{roster[c].p=roster[c].p.filter(p=>!s.has(p.id));save('roster',c)});index()}
+
+/* ---------- 匯入 ---------- */
+const fix=s=>{s=String(s||'');if(/^[\x00-\xff]*$/.test(s)&&/[\x80-\xff]/.test(s))try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch{}return s};
+const igUser=x=>{const l=x?.string_list_data?.[0]||{};return fix(l.value||x?.title||(l.href||'').split('/').filter(Boolean).pop()||'')};
+function readJson(name,j,o){
+  if(j?.app==='daily3'){o.backup=j;return}
+  const fb=j?.friends_v2||j?.friends;if(Array.isArray(fb)){fb.forEach(x=>o.fb.push(fix(x.name)));return}
+  const ing=j?.relationships_following;if(Array.isArray(ing)){ing.forEach(x=>o.ing.push(igUser(x)));return}
+  const ers=j?.relationships_followers||(Array.isArray(j)&&j[0]?.string_list_data?j:null);if(ers)ers.forEach(x=>o.ers.push(igUser(x)))}
+const lib=()=>window.JSZip?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;s.onerror=x;document.head.append(s)});
+async function readFiles(fs){
+  const o={fb:[],ing:[],ers:[],bad:''};S.imp={busy:true};render();
+  for(const f of fs)try{
+    if(/\.zip$/i.test(f.name)){await lib();const z=await JSZip.loadAsync(f);
+      for(const e of Object.values(z.files)){const b=e.name.split('/').pop();if(/^((your_)?friends|following|followers(_\d+)?)\.json$/i.test(b))readJson(b,JSON.parse(await e.async('string')),o)}}
+    else readJson(f.name,JSON.parse(await f.text()),o)
+  }catch{o.bad=f.name}
+  o.fb=[...new Set(o.fb.filter(Boolean))];o.ing=[...new Set(o.ing.filter(Boolean))];o.ers=[...new Set(o.ers.filter(Boolean))];
+  S.imp=o;S.sheet='import';render()}
+const igList=()=>{const o=S.imp;if(!o.ing.length)return o.ers;if(!o.ers.length||!S.mutual)return o.ing;const s=new Set(o.ers);return o.ing.filter(x=>s.has(x))};
+
+/* ---------- 畫面 ---------- */
+const btn=(a,t,c='',d='')=>`<button type="button" class="${c}" data-a="${a}" ${d}>${t}</button>`;
+const opt=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
+const link=p=>{const u=p.src==='IG'&&p.u?'https://www.instagram.com/'+encodeURIComponent(p.u)+'/':p.src==='FB'?'https://www.facebook.com/search/people/?q='+encodeURIComponent(p.n):'';return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${p.src==='IG'?'開啟 IG':'在 FB 搜尋'}</a>`:''};
+const tags=p=>`<div class="row">${p.lv?`<span class="tag lv">等級 ${esc(p.lv)}</span>`:''}${[p.src,p.g,p.loc].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}${link(p)}</div>`;
+const nameB=p=>btn('open',esc(p.n),'name',`data-id="${esc(p.id)}"`);
+const logBox=(id,d)=>{const l=logOf(id,d)||{},D=`data-id="${esc(id)}" data-d="${d}"`;return`<div class="chips" role="group" aria-label="互動方式">${TYPES.map(([k,t])=>btn('type',t,'',`${D} data-k="${k}" aria-pressed="${!!l.t?.includes(k)}"`)).join('')}</div>
+<div><p class="mut" style="margin-bottom:6px">對方的反應</p><div class="chips" role="group" aria-label="對方的反應">${SIG.map(([k,t])=>btn('sig',t,'',`${D} data-k="${k}" aria-pressed="${!!l.s?.includes(k)}"`)).join('')}</div></div>
+<textarea id="n-${esc(id)}-${d}" data-f="log" ${D} rows="2" aria-label="這次聊了什麼" placeholder="這次聊了什麼">${esc(l.n)}</textarea>`};
+
+function dueList(){const t=today(),r=[];for(const[id,a]of Object.entries(acts)){const p=P.get(id);if(!p||a.stage==='stop')continue;
+  for(const o of a.orders||[]){const m=MS.filter(x=>add(o.d,x)<=t).pop();if(m&&!o.f?.[m])r.push({id,p,o,m,d:add(o.d,m)})}
+  if(a.appt&&a.appt>=t&&a.appt<=add(t,3))r.push({id,p,ap:a.appt,d:a.appt})}return r.sort((a,b)=>a.d<b.d?-1:1)}
+
+const guide=`<div class="two"><div class="stack"><h3>Facebook 好友</h3><ol><li>開啟 Facebook 的「帳號管理中心」</li><li>選「你的資訊和權限」，再選匯出或下載你的資訊</li><li>只勾選<b>朋友</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div><div class="stack"><h3>Instagram 好友</h3><ol><li>同樣從「帳號管理中心」進入，帳號選 IG</li><li>只勾選<b>粉絲和追蹤中</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div></div><p>Meta 準備好後會通知你下載 ZIP，不用解壓縮，直接選進來。選單名稱可能略有不同。</p>`;
+
+function vToday(){
+  if(!P.size)return`<section class="empty"><h2>先把好友名單放進來</h2><p>名單只有你登入後看得到。</p>${guide}<div class="row">${btn('file','選擇匯出檔','p')}${btn('sheet','貼上姓名','','data-s="paste"')}</div></section>`;
+  const d=S.day,t=today(),ids=picks(d),due=d===t?dueList():[];
+  let h=`<div class="row sp"><h2>${d===t?'今天要互動的人':md(d)+'（'+DOW[parse(d).getDay()]+'）互動的人'}</h2>${ids.length&&ids.length<3?btn('draw','補滿 3 人'):''}</div>`;
+  if(!ids.length)h+=`<section class="empty"><p>系統會優先挑邀約等級高、最久沒聯絡的人，也會盡量分散族群。</p><div class="row">${btn('draw','抽出 3 個人','p')}${btn('pick','自己指定')}</div></section>`;
+  h+=ids.map(id=>{const p=P.get(id),ok=did(logOf(id,d)),l=last(id);return`<article class="card ${ok?'done':''}"><div class="row sp">${nameB(p)}${ok?'<b>已互動</b>':btn('swap','換人','t',`data-id="${esc(id)}"`)}</div>${tags(p)}${l&&l<d?`<p class="mut">上次互動 ${md(l)}</p>`:''}${logBox(id,d)}<div>${btn('info',`記錄客戶資訊　已填 ${infoN(p)}／${INFO.length+FORM.length}`,ok?'p':'',`data-id="${esc(id)}"`)}</div></article>`}).join('');
+  if(ids.length)h+=`<div>${btn('pick','再加一個人')}</div>`;
+  if(due.length)h+=`<h2>該跟進的人</h2><div>${due.map(x=>`<div class="li">${nameB(x.p)}<span>${x.ap?'約 '+md(x.ap)+' 見面':esc(x.o.p||'購買')+'，第 '+x.m+' 天回訪'}</span>${x.o?btn('mile','完成','',`data-id="${esc(x.id)}" data-o="${esc(x.o.id)}" data-m="${x.m}"`):''}</div>`).join('')}</div>`;
+  return h}
+
+const weekPeople=w=>{const e=add(w,6),r=[];for(const[id,a]of Object.entries(acts)){const p=P.get(id);if(!p)continue;const ls=(a.logs||[]).filter(l=>l.d>=w&&l.d<=e&&did(l));
+  if(ls.length&&(a.scr?.[w]||['pool','hold'].includes(stage(id))))r.push({id,p,a,ls,s:new Set(ls.flatMap(l=>l.s||[]))})}return r};
+const suggest=s=>s.has('job')?'biz':s.has('prod')?'sale':s.has('reply')||s.has('see')?'pool':'hold';
+const RANK={biz:0,sale:1,pool:2,hold:3},WHY={biz:'建議談制度',sale:'建議轉銷售',pool:'建議繼續互動',hold:'建議先放著'};
+function vWeek(){
+  const cur=wk(today()),prev=add(cur,-7);S.week??=weekPeople(prev).some(x=>!x.a.scr?.[prev])?prev:cur;
+  const w=S.week,all=weekPeople(w).sort((a,b)=>RANK[suggest(a.s)]-RANK[suggest(b.s)]),todo=all.filter(x=>!x.a.scr?.[w]),done=all.filter(x=>x.a.scr?.[w]);
+  let h=`<div class="row sp"><h2>${w===cur?'本週':w===prev?'上週':''}篩選 ${md(w)}–${md(add(w,6))}</h2><div class="row">${btn('wk','前一週','','data-n="-7"')}${btn('wk','後一週','',`data-n="7" ${w>=cur?'disabled':''}`)}</div></div>`;
+  if(!all.length)return h+`<section class="empty"><p>這一週還沒有互動紀錄。每天記下對方的反應，這裡就會列出可以邀約的人。</p></section>`;
+  if(!todo.length)h+=`<section class="empty"><p>這週 ${all.length} 個人都篩選完了。</p></section>`;
+  h+=todo.map(x=>{const g=suggest(x.s);return`<article class="card"><div class="row sp">${nameB(x.p)}<b>${WHY[g]}</b></div>${tags(x.p)}<p>${SIG.filter(([k])=>x.s.has(k)).map(([,t])=>t).join('、')||'沒有記錄對方的反應'}</p>${x.ls.filter(l=>l.n).map(l=>`<p class="mut">${md(l.d)}　${esc(l.n)}</p>`).join('')}<div class="chips">${['biz','sale','pool','hold'].map(k=>btn('scr',k==='pool'?'繼續互動':STAGE[k],k===g?'p':'',`data-id="${esc(x.id)}" data-k="${k}"`)).join('')}</div></article>`}).join('');
+  if(done.length)h+=`<h2>已決定</h2><div>${done.map(x=>`<div class="li">${nameB(x.p)}<span>${x.a.scr[w]==='pool'?'繼續互動':STAGE[x.a.scr[w]]}</span>${btn('unscr','重選','t',`data-id="${esc(x.id)}"`)}</div>`).join('')}</div>`;
+  return h}
+
+const steps=id=>`<div class="steps">${STEPS.map(([k,t,s])=>{const v=A(id).steps?.[k];return btn('step',`<span>${t}${s?`<br><span style="font-size:15px;font-weight:400">${s}</span>`:''}</span><span>${v?md(v)+' 完成':''}</span>`,'',`data-id="${esc(id)}" data-k="${k}" aria-pressed="${!!v}"`)}).join('')}</div>`;
+const orders=id=>(A(id).orders||[]).map(o=>`<div class="stack" style="gap:8px"><div class="row sp"><b>${esc(o.p||'未填產品')}</b><span class="mut">${md(o.d)} 購買${o.bv?'　BV '+esc(o.bv):''}${o.ibv?'　iBV '+esc(o.ibv):''}${o.diff?'　價差 '+esc(o.diff):''}</span></div><div class="miles">${MS.map(m=>{const v=o.f?.[m],dd=add(o.d,m);return btn('mile',`${m} 天<small>${v?'完成':md(dd)}</small>`,!v&&dd<=today()?'due':'',`data-id="${esc(id)}" data-o="${esc(o.id)}" data-m="${m}" aria-pressed="${!!v}"`)}).join('')}</div></div>`).join('');
+function vFollow(){
+  const ids=Object.keys(acts).filter(i=>P.has(i)),biz=ids.filter(i=>stage(i)==='biz'),sale=ids.filter(i=>stage(i)==='sale'||(A(i).orders?.length&&stage(i)!=='stop'));
+  let h=`<div class="row">${btn('seg','談制度 '+biz.length,'',`data-s="biz" aria-pressed="${S.seg==='biz'}"`)}${btn('seg','轉銷售 '+sale.length,'',`data-s="sale" aria-pressed="${S.seg==='sale'}"`)}</div>`;
+  const l=S.seg==='biz'?biz:sale;if(!l.length)return h+`<section class="empty"><p>還沒有人。在「篩選」選了${S.seg==='biz'?'談制度':'轉銷售'}的人會出現在這裡。</p></section>`;
+  return h+l.map(id=>{const p=P.get(id);return`<article class="card"><div class="row sp">${nameB(p)}${A(id).appt?`<b>約 ${md(A(id).appt)}${A(id).up?'，上線 '+esc(A(id).up):''}</b>`:''}</div>${tags(p)}${S.seg==='biz'?steps(id)+`<div class="chips">${btn('stage','成為夥伴','p',`data-id="${esc(id)}" data-k="partner"`)}${btn('stage','改走銷售','',`data-id="${esc(id)}" data-k="sale"`)}${btn('stage','先放著','',`data-id="${esc(id)}" data-k="hold"`)}</div>`:orders(id)+`<div class="chips">${btn('order','新增購買','p',`data-id="${esc(id)}"`)}${stage(id)==='sale'?btn('stage','先放著','',`data-id="${esc(id)}" data-k="hold"`):''}</div>`}</article>`}).join('')}
+
+const filt=()=>{const q=S.q.trim().toLowerCase();return[...P.values()].filter(p=>(!q||(p.n+' '+p.u+' '+p.loc+' '+p.g).toLowerCase().includes(q))&&(!S.fg||(S.fg==='-'?!p.g:p.g===S.fg))&&(!S.fl||(S.fl==='-'?!p.lv:p.lv===S.fl))&&(!S.fs||stage(p.id)===S.fs))};
+const rows=()=>{const l=filt();return`<p class="mut">${l.length} 人</p><div>${l.slice(0,S.show).map(p=>`<div class="li">${S.sel?`<input type="checkbox" data-a="chk" data-id="${esc(p.id)}" aria-label="選取 ${esc(p.n)}" ${S.sel.has(p.id)?'checked':''}>`:''}${nameB(p)}${p.lv?`<span class="tag lv">${esc(p.lv)}</span>`:''}<span class="mut">${esc(p.g||p.src)}</span>${stage(p.id)!=='pool'?`<span class="tag">${STAGE[stage(p.id)]}</span>`:''}</div>`).join('')}</div>${l.length>S.show?btn('more','顯示更多'):''}`};
+function vList(){
+  if(!P.size)return vToday()+`<div>${btn('sheet','從備份還原','t','data-s="more"')}</div>`;
+  const no=[...P.values()].filter(p=>!p.g).length;
+  return`<div class="row sp"><h2>族群名單 ${P.size} 人</h2><div class="row">${btn('sheet','新增名單','p','data-s="paste"')}${btn('sheet','備份','','data-s="more"')}</div></div>
+${no?`<p>還有 ${no} 人沒分族群。按「批次整理」一次設定多人。</p>`:''}
+<input id="q" type="search" data-f="q" value="${esc(S.q)}" placeholder="搜尋姓名、族群、居住地" aria-label="搜尋">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><select id="fg" data-f="fg" aria-label="族群">${opt('','全部族群',S.fg)}${opt('-','未分族群',S.fg)}${groups().map(g=>opt(g,g,S.fg)).join('')}</select><select id="fl" data-f="fl" aria-label="邀約等級">${opt('','全部等級',S.fl)}${opt('-','未設等級',S.fl)}${'高中低'.split('').map(l=>opt(l,'等級 '+l,S.fl)).join('')}</select><select id="fs" data-f="fs" aria-label="狀態">${opt('','全部狀態',S.fs)}${Object.entries(STAGE).map(([k,t])=>opt(k,t,S.fs)).join('')}</select></div>
+${S.sel?`<div class="bulk stack"><div class="row sp"><b id="cnt">已選 ${S.sel.size} 人</b><div class="row">${btn('all','全選')}${btn('selx','結束')}</div></div><div class="two"><label>族群<input id="bg" list="gl" placeholder="例如 高中同學"></label><label>居住地<input id="bl"></label><label>邀約等級<select id="bv"><option value="">不變更</option>${Object.entries(LV).map(([k,t])=>opt(k,t,'')).join('')}</select></label></div><div class="row">${btn('bulk','套用到選取的人','p')}${btn('bdel','從名單刪除','d')}</div></div>`:`<div>${btn('selm','批次整理')}</div>`}
+<div id="rows">${rows()}</div>`}
+const gl=()=>`<datalist id="gl">${groups().map(g=>`<option value="${esc(g)}">`).join('')}</datalist>`;
+
+function vDlg(){
+  const head=t=>`<div class="row sp"><h2 style="overflow-wrap:anywhere;flex:1">${t}</h2>${btn('close','關閉')}</div>`;
+  if(S.sheet==='paste')return head('新增名單')+`<label>貼上姓名，一行一個<textarea id="pt" data-f="paste" rows="7">${esc(S.paste)}</textarea></label><label>族群（可以之後再分）<input id="pg" data-f="pg" value="${esc(S.pg)}" list="gl"></label><div>${btn('padd','加入名單','p')}</div><hr><h3>從 FB／IG 匯入</h3>${guide}<div>${btn('file','選擇匯出檔')}</div>`;
+  if(S.sheet==='import'){const o=S.imp;if(o.busy)return head('讀取檔案中');
+    if(o.backup)return head('還原備份')+`<p>這份備份有 ${(o.backup.people||[]).length} 人。還原會取代目前的 ${P.size} 人和所有紀錄。</p><div>${btn('restore','確認還原','d')}</div>`;
+    const ig=igList();if(!o.fb.length&&!ig.length&&!o.ing.length)return head('讀不到名單')+`<p>${o.bad?esc(o.bad)+' 無法讀取。':''}檔案裡沒有找到好友名單。請確認匯出時格式選的是 JSON，並且有勾選「朋友」或「粉絲和追蹤中」。</p><div>${btn('file','重新選檔','p')}</div>`;
+    const l=[...o.fb.slice(0,4),...ig.slice(0,4)];
+    return head('確認匯入')+`${o.fb.length?`<p>Facebook 好友 <b>${o.fb.length}</b> 人</p>`:''}${ig.length||o.ing.length?`<p>Instagram <b>${ig.length}</b> 人</p>`:''}${o.ing.length&&o.ers.length?`<label class="row" style="color:var(--ink);font-size:17px"><input type="checkbox" id="mu" data-a="mutual" style="margin:0" ${S.mutual?'checked':''}>只要互相追蹤的人</label>`:''}<p class="mut">例如：${l.map(esc).join('、')}</p><p class="mut">已經在名單裡的人會自動略過。IG 只提供帳號名稱，之後可以改成本名。</p><div>${btn('imp','匯入名單','p')}</div>`}
+  if(S.sheet==='more')return head('備份')+`<p>備份檔包含全部名單和紀錄，請存在安全的地方。</p><div class="row">${btn('backup','下載備份','p')}${btn('file','從備份還原')}</div>`;
+  if(S.sheet==='pick'){return head('指定一個人')+`<input id="pq" data-f="pq" type="search" value="${esc(S.pq)}" placeholder="搜尋姓名" aria-label="搜尋姓名"><div id="pr">${pickRows()}</div>`}
+  if(S.sheet==='info'){const p=P.get(S.iid);return p?head(esc(p.n)+' 的客戶資訊')+'<p class="mut">知道多少填多少，輸入後自動儲存。</p>'+infoF(p)+`<div>${btn('close','完成','p')}</div>`:''}
+  if(S.sheet==='order')return head('新增購買')+`<form id="of" class="stack"><label>購買產品<input id="op" required></label><div class="two"><label>購買日期<input id="od" type="date" value="${today()}" required></label><label>價差<input id="ox" inputmode="decimal"></label><label>BV<input id="ob" inputmode="decimal"></label><label>iBV<input id="oi" inputmode="decimal"></label></div><p class="mut">會自動排第 1、3、7、14、21 天回訪。</p><div><button class="p">儲存</button></div></form>`;
+  const p=P.get(S.open);if(!p)return'';const a=A(p.id),D=`data-id="${esc(p.id)}"`,st=stage(p.id),t=today();
+  const fld=(k,l,r)=>`<label>${l}${r?`<textarea id="x-${k}" rows="${r}" data-f="act" data-k="${k}" ${D}>${esc(a[k])}</textarea>`:`<input id="x-${k}" data-f="act" data-k="${k}" ${D} value="${esc(a[k])}">`}</label>`;
+  return head(esc(p.n))+tags(p)+`<div class="two"><label>姓名<input id="b-n" data-f="base" data-k="n" ${D} value="${esc(p.n)}"></label><label>族群<input id="b-g" list="gl" data-f="base" data-k="g" ${D} value="${esc(p.g)}"></label><label>邀約等級<select id="b-lv" data-f="base" data-k="lv" ${D}>${opt('','未設定',p.lv)}${Object.entries(LV).map(([k,x])=>opt(k,x,p.lv)).join('')}</select></label><label>狀態<select id="stg" data-f="stage" ${D}>${Object.entries(STAGE).map(([k,x])=>opt(k,x,st)).join('')}</select></label><label>ABC／約見日期<input id="x-appt" type="date" data-f="act" data-k="appt" ${D} value="${esc(a.appt)}"></label></div>
+<hr><h3>記錄今天的互動</h3>${logBox(p.id,t)}
+<hr><h3>客戶資訊</h3>${infoF(p)}<h3>事業與產品需求</h3>${fld('sat','現況滿意度')}${fld('plan','未來規劃',2)}${fld('need','產品需求',2)}
+${['biz','partner'].includes(st)||a.steps?`<hr><h3>談制度進度</h3>${fld('up','這次搭配的上線（A）')}${steps(p.id)}`:''}
+<hr><div class="row sp"><h3>購買與回訪</h3>${btn('order','新增購買','',D)}</div>${orders(p.id)}
+${fld('ibv','家中可轉移消費（iBV）')}${fld('like','喜歡的 BV 商品')}${fld('ref','身邊潛在名單',2)}
+<hr><h3>互動紀錄</h3>${(a.logs||[]).filter(l=>did(l)||l.n).sort((x,y)=>x.d<y.d?1:-1).map(l=>`<p><b>${md(l.d)}</b>　${[...TYPES.filter(([k])=>l.t?.includes(k)),...SIG.filter(([k])=>l.s?.includes(k))].map(x=>x[1]).join('、')}${l.n?'<br>'+esc(l.n):''}</p>`).join('')||'<p class="mut">還沒有紀錄</p>'}
+<hr><div>${btn('del','從名單刪除','d',D)}</div>`}
+const pickRows=()=>{const q=S.pq.trim().toLowerCase(),x=new Set(picks(S.day));return[...P.values()].filter(p=>!x.has(p.id)&&stage(p.id)!=='stop'&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}</b><span class="mut">${esc(p.g||p.src)}</span>${btn('take','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">找不到符合的人</p>'};
+
+let dirty=false,down=false,lastToday=today();
+const typing=()=>{const e=document.activeElement;return e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!/checkbox|file/.test(e.type)&&e.isConnected};
+const soft=()=>{if(typing()||down)dirty=true;else render()};
+const settle=()=>setTimeout(()=>{if(dirty&&!down&&!typing())render()},60);
+addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{down=false;settle()},30),true);
+addEventListener('focusout',settle);
+function top_(){
+  const t=today(),w=wk(S.day),ns=[];let n=0;
+  for(let i=0;i<7;i++){const d=add(w,i),c=Object.keys(acts).filter(id=>P.has(id)&&did(logOf(id,d))).length;n+=Math.min(c,3);ns.push([d,c])}
+  $('sum').textContent=P.size?`${w===wk(t)?'這週':md(w)+' 那週'}已互動 ${n}／21 人`:'從你的好友名單，每天選三個人聯絡';
+  $('week').innerHTML=ns.map(([d,c])=>btn('day',`<small>${DOW[parse(d).getDay()]}</small><b>${+d.slice(8)}</b>${[0,1,2].map(i=>`<i class="${c>i?'on':''}"></i>`).join('')}`,d===t?'now':'',`data-d="${d}" aria-label="${md(d)}，已互動 ${c} 人" aria-pressed="${S.tab==='today'&&d===S.day}" ${d>t?'disabled':''}`)).join('');
+  $('nav').innerHTML=[['today','今天'],['list','名單'],['week','篩選'],['follow','跟進']].map(([k,x])=>btn('tab',x,'',`data-t="${k}" aria-pressed="${S.tab===k}"`)).join('')}
+function render(){
+  dirty=false;
+  if(!ready){app.innerHTML=dead?`<section class="empty"><h2>現在讀不到資料</h2><p>${dead}</p></section>`:'<p>載入中</p>';return}
+  const f=document.activeElement?.id,sel=document.activeElement?.selectionStart;
+  top_();app.innerHTML=gl()+{today:vToday,list:vList,week:vWeek,follow:vFollow}[S.tab]();
+  const on=S.sheet||S.open;if(on){const y=dlg.scrollTop,k=S.sheet||S.open,same=dlg.dataset.k===k;dlg.innerHTML=`<div class="stack">${gl()}${vDlg()}</div>`;dlg.dataset.k=k;if(!dlg.open)dlg.showModal();dlg.scrollTop=same?y:0}else if(dlg.open)dlg.close();
+  if(f&&$(f)&&document.activeElement!==$(f)){$(f).focus({preventScroll:true});try{$(f).setSelectionRange(sel,sel)}catch{}}
+  status()}
+let tt;function toast(m,u){const e=$('toast');clearTimeout(tt);e.innerHTML=`<span style="padding-block:8px">${esc(m)}</span>${u?'<button type="button">復原</button>':''}`;e.hidden=false;if(u)e.querySelector('button').onclick=()=>{u();e.hidden=true;render()};tt=setTimeout(()=>e.hidden=true,6000)}
+const armed=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;return false};
+const setStage=(id,k)=>{const old=structuredClone(acts[id]);edit(id,a=>{a.stage=k;if(k==='hold')a.until=add(today(),60);else delete a.until});toast(`${P.get(id).n}：${STAGE[k]}${k==='hold'?'，60 天後回到名單':''}`,()=>{old?acts[id]=old:delete acts[id];save('act',id)})};
+const setDay=(d,p)=>{days[d]={...days[d],p};save('days',d)};
+const togg=(l,k)=>l.includes(k)?l.filter(x=>x!==k):[...l,k];
+
+const ACT={
+  tab(b){S.tab=b.dataset.t;S.sel=null;S.week=null;if(S.tab==='today')S.day=today();scrollTo(0,0)},
+  day(b){S.day=b.dataset.d;S.tab='today'},
+  draw(){const c=picks(S.day),n=choose(S.day,3-c.length,new Set([...recent(S.day),...c]));if(!n.length)return toast('名單裡沒有可以抽的人了，先新增一些名單');setDay(S.day,[...c,...n])},
+  swap(b){const c=picks(S.day),n=choose(S.day,1,new Set([...recent(S.day),...(days[S.day].x||[]),...c]));if(!n.length)return toast('沒有其他人可以換了');const old=days[S.day];days[S.day]={...old,p:c.map(i=>i===b.dataset.id?n[0]:i),x:[...(old.x||[]),b.dataset.id]};save('days',S.day);toast('已換成 '+P.get(n[0]).n,()=>{days[S.day]=old;save('days',S.day)})},
+  pick(){S.sheet='pick';S.pq=''},take(b){setDay(S.day,[...picks(S.day),b.dataset.id]);S.sheet=null},
+  type(b){editLog(b.dataset.id,b.dataset.d,l=>l.t=togg(l.t||[],b.dataset.k))},
+  sig(b){editLog(b.dataset.id,b.dataset.d,l=>{const k=b.dataset.k,s=togg(l.s||[],k);l.s=k==='none'?s.filter(x=>x==='none'):s.filter(x=>x!=='none')})},
+  open(b){S.open=b.dataset.id;S.sheet=null},close(){if(S.sheet)S.sheet=null;else S.open=null},sheet(b){S.sheet=b.dataset.s},
+  file(){$('file').value='';$('file').click();return false},
+  padd(){const n=addPeople(S.paste.split(/\n/).map(x=>({n:x.trim(),src:'手動'})),S.pg.trim());S.paste='';S.sheet=null;toast(`已加入 ${n} 人`)},
+  mutual(b){S.mutual=b.checked},
+  imp(){const o=S.imp,n=addPeople([...o.fb.map(n=>({n,src:'FB'})),...igList().map(u=>({n:u,u,src:'IG'}))]);S.imp=null;S.sheet=null;S.tab='list';toast(`已匯入 ${n} 人`)},
+  restore(b){if(!armed(b,'再按一次，取代目前資料'))return false;const j=S.imp.backup;remove([...P.keys()]);
+    for(const c of Object.keys(roster)){delete roster[c];save('roster',c)}for(const d of Object.keys(days)){delete days[d];save('days',d)}
+    (j.people||[]).forEach((p,i)=>{const c='c'+String(Math.floor(i/CH)).padStart(3,'0');(roster[c]??={p:[]}).p.push(p);save('roster',c)});
+    for(const[k,v]of Object.entries(j.acts||{})){acts[k]=v;save('act',k)}for(const[k,v]of Object.entries(j.days||{})){days[k]=v;save('days',k)}
+    index();S.sheet=null;S.imp=null;toast('已還原備份')},
+  async backup(){const d=await window.claude?.use('downloads');if(!d)return toast('這個畫面不能下載，請改用瀏覽器開啟');
+    try{await d.save({filename:'作戰計劃備份-'+today()+'.json',data:JSON.stringify({app:'daily3',people:[...P.values()].map(({_c,...p})=>p),acts,days})});toast('已送出下載')}catch{toast('沒有下載')}},
+  more(){S.show+=200},selm(){S.sel=new Set()},selx(){S.sel=null},
+  all(){const l=filt();S.sel=S.sel.size===l.length?new Set():new Set(l.map(p=>p.id))},
+  chk(b){b.checked?S.sel.add(b.dataset.id):S.sel.delete(b.dataset.id);$('cnt').textContent=`已選 ${S.sel.size} 人`;return false},
+  bulk(){if(!S.sel.size){toast('先勾選要整理的人');return false}const o={};if($('bg').value.trim())o.g=$('bg').value.trim();if($('bl').value.trim())o.loc=$('bl').value.trim();if($('bv').value)o.lv=$('bv').value;if(!Object.keys(o).length){toast('先填要套用的族群、居住地或等級');return false}
+    const old=[...S.sel].map(i=>{const p=P.get(i);return[i,{g:p.g,loc:p.loc,lv:p.lv}]});S.sel.forEach(i=>base(i,o));toast(`已更新 ${S.sel.size} 人`,()=>old.forEach(([i,v])=>base(i,v)));S.sel=new Set()},
+  bdel(b){if(!S.sel.size){toast('先勾選要刪除的人');return false}if(!armed(b,`再按一次，刪除 ${S.sel.size} 人`))return false;const n=S.sel.size;remove(S.sel);S.sel=new Set();toast(`已刪除 ${n} 人`)},
+  del(b){if(!armed(b,'再按一次，刪除這個人和紀錄'))return false;remove([b.dataset.id]);S.open=null;toast('已刪除')},
+  wk(b){S.week=add(S.week,+b.dataset.n)},
+  scr(b){const id=b.dataset.id,w=S.week,k=b.dataset.k,old=structuredClone(acts[id]);edit(id,a=>{a.scr={...a.scr,[w]:k};a.stage=k;if(k==='hold')a.until=add(today(),60);else delete a.until});toast(`${P.get(id).n}：${k==='pool'?'繼續互動':STAGE[k]}`,()=>{acts[id]=old;save('act',id)})},
+  unscr(b){edit(b.dataset.id,a=>{delete a.scr[S.week];a.stage='pool';delete a.until})},
+  seg(b){S.seg=b.dataset.s},stage(b){setStage(b.dataset.id,b.dataset.k)},
+  step(b){edit(b.dataset.id,a=>{a.steps={...a.steps};a.steps[b.dataset.k]?delete a.steps[b.dataset.k]:a.steps[b.dataset.k]=today()})},
+  info(b){S.iid=b.dataset.id;S.sheet='info'},
+  order(b){S.oid=b.dataset.id;S.sheet='order'},
+  mile(b){edit(b.dataset.id,a=>{const o=a.orders.find(o=>o.id===b.dataset.o),m=b.dataset.m;o.f=o.f||{};o.f[m]?delete o.f[m]:o.f[m]=today()})}
+};
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;if(ACT[b.dataset.a](b)!==false)render()});
+addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='of')return;const v=i=>$(i).value.trim();const o={id:uidOf(),p:v('op'),d:v('od'),diff:v('ox'),bv:v('ob'),ibv:v('oi'),f:{}};
+  edit(S.oid,a=>{a.orders=[...(a.orders||[]),o];if(!a.stage||a.stage==='pool'||a.stage==='hold'){a.stage='sale';delete a.until}});document.activeElement?.blur();S.sheet=null;toast('已新增，回訪提醒排好了');render()});
+addEventListener('input',e=>{const x=e.target,f=x.dataset?.f,v=x.value,D=x.dataset;if(!f||!ready)return;
+  if(f==='q'||f==='fg'||f==='fl'||f==='fs'){S[f]=v;S.show=80;$('rows').innerHTML=rows()}
+  else if(f==='pq'){S.pq=v;$('pr').innerHTML=pickRows()}
+  else if(f==='paste'||f==='pg')S[f]=v;
+  else if(f==='log')editLog(D.id,D.d,l=>l.n=v),dirty=true;
+  else if(f==='act')edit(D.id,a=>a[D.k]=v),dirty=true;
+  else if(f==='base'){if(D.k==='n'&&!v.trim())return;base(D.id,{[D.k]:v});dirty=true}
+  else if(f==='stage')setStage(D.id,v),dirty=true});
+dlg.addEventListener('cancel',e=>{e.preventDefault();ACT.close();render()});
+$('file').onchange=e=>{const f=[...e.target.files];if(f.length)readFiles(f)};
+setInterval(()=>{const t=today();if(t!==lastToday){if(S.day===lastToday)S.day=t;lastToday=t;soft()}},30000);
+
+/* ---------- 啟動 ---------- */
+async function start(h){
+  for(const k of['tab','seg','open','paste','pg','q'])if(h?.[k]!=null)S[k]=h[k];
+  top_();render();
+  const slow=setTimeout(()=>{if(!ready){dead='連線比平常久，請確認網路。連上後會自動顯示。';render()}},10000);
+  const no=m=>{clearTimeout(slow);dead=m;render()};
+  if(!window.claude?.use)return no('網站檔案沒有載入完整，請重新整理。');
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),uid=await user?.id();
+  if(!db||!uid)return no('請重新整理後登入。');
+  root=db.doc('data/users/'+uid+'/crm');const got=new Set();
+  for(const[c,set]of[['roster',v=>roster=v],['act',v=>acts=v],['days',v=>days=v]])
+    root.collection(c).onSnapshot(s=>{
+      if(s.metadata.fromCache&&!got.has(c))return;
+      const cur=src[c](),n={};for(const d of s.docs)n[d.id]=structuredClone(d.data());
+      for(const k of[...pend.keys(),...busy]){if(!k.startsWith(c+'/'))continue;const id=k.slice(c.length+1);cur[id]?n[id]=cur[id]:delete n[id]}
+      const same=got.has(c)&&JSON.stringify(sorted(n))===JSON.stringify(sorted(cur));set(n);if(c==='roster')index();got.add(c);
+      if(got.size===3&&!ready){ready=true;dead='';clearTimeout(slow);render()}else if(ready&&!same)soft()},
+      e=>{if(!ready)no('資料連線中斷，請重新開啟頁面。');else toast('連線中斷，請重新開啟頁面再繼續輸入')})}
+const sorted=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.keys(o).filter(k=>k!=='_c').sort().map(k=>[k,sorted(o[k])])):Array.isArray(o)?o.map(sorted):o;
+const hot=window.claude?.hot;hot?.snapshot(()=>({tab:S.tab,seg:S.seg,open:S.open,paste:S.paste,pg:S.pg,q:S.q}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
