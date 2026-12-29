@@ -143,6 +143,8 @@ addEventListener('visibilitychange',()=>{if(document.hidden)for(const k of[...pe
 
 /* ---------- 資料 ---------- */
 const index=()=>{P=new Map();for(const c of Object.keys(roster).sort())for(const p of roster[c].p||[])P.set(p.id,Object.assign(p,{_c:c}))};
+/* p.o＝只在組織圖上，不算在名單裡 */
+const LP=()=>[...P.values()].filter(p=>!p.o);
 const A=id=>acts[id]||{},stage=id=>{const a=A(id);return a.stage==='hold'&&a.until&&a.until<=today()?'pool':a.stage||'pool'};
 const edit=(id,f)=>{const a=acts[id]=structuredClone(acts[id]||{});f(a);save('act',id)};
 const base=(id,o)=>{const p=P.get(id);if(!p)return;Object.assign(p,o);save('roster',p._c)};
@@ -152,7 +154,7 @@ const editLog=(id,d,f)=>edit(id,a=>{a.logs=a.logs||[];let l=a.logs.find(x=>x.d==
 const groups=()=>[...new Set([...P.values()].map(p=>p.g).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
 function choose(day,n,skip){
-  const t=[...P.values()].filter(p=>!skip.has(p.id)&&stage(p.id)==='pool'&&(!last(p.id)||last(p.id)<=add(day,-7)));
+  const t=LP().filter(p=>!skip.has(p.id)&&stage(p.id)==='pool'&&(!last(p.id)||last(p.id)<=add(day,-7)));
   const r={高:0,中:1,低:3};t.forEach(p=>p._k=[r[p.lv]??2,last(p.id),hash(day+p.id)]);
   t.sort((a,b)=>a._k[0]-b._k[0]||(a._k[1]<b._k[1]?-1:a._k[1]>b._k[1]?1:0)||a._k[2]-b._k[2]);
   const out=[],gs=new Set();
@@ -167,8 +169,10 @@ function addPeople(list,g){
     roster[c]??={p:[]};if(roster[c].p.length>=CH){c='c'+String(+c.slice(1)+1).padStart(3,'0');roster[c]={p:[]}}
     roster[c].p.push({id:uidOf(),n:x.n.slice(0,80),src:x.src,u:x.u||'',g:g||'',loc:'',lv:''});hit.add(c);n++}
   hit.forEach(k=>save('roster',k));index();return n}
-function remove(ids){const s=new Set(ids),hit=new Set();for(const i of s){const p=P.get(i);if(p)hit.add(p._c);if(acts[i]){delete acts[i];save('act',i)}}
-  hit.forEach(c=>{roster[c].p=roster[c].p.filter(p=>!s.has(p.id));save('roster',c)});index()}
+function remove(ids,all){const O=all?null:orgMap().placed,s=new Set(ids),hit=new Set();let kept=0;
+  if(O)for(const i of[...s]){const p=P.get(i);if(p&&!p.o&&O.has(i)){s.delete(i);base(i,{o:1});kept++}}
+  for(const i of s){const p=P.get(i);if(p)hit.add(p._c);if(acts[i]){delete acts[i];save('act',i)}}
+  hit.forEach(c=>{roster[c].p=roster[c].p.filter(p=>!s.has(p.id));save('roster',c)});index();return kept}
 
 /* ---------- 匯入 ---------- */
 const fix=s=>{s=String(s||'');if(/^[\x00-\xff]*$/.test(s)&&/[\x80-\xff]/.test(s))try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch{}return s};
@@ -179,7 +183,7 @@ function readJson(name,j,o){
   const fb=j?.friends_v2||j?.friends;if(Array.isArray(fb)){fb.forEach(x=>o.fb.push(fix(x.name)));return}
   const ing=j?.relationships_following;if(Array.isArray(ing)){ing.forEach(x=>o.ing.push(igUser(x)));return}
   const ers=j?.relationships_followers||(Array.isArray(j)&&j[0]?.string_list_data?j:null);if(ers)ers.forEach(x=>o.ers.push(igUser(x)))}
-const noName=()=>[...P.values()].filter(p=>p.src==='IG'&&p.u&&p.n===p.u);
+const noName=()=>LP().filter(p=>p.src==='IG'&&p.u&&p.n===p.u);
 /* IG 清單複製出來是「帳號換行名字」 */
 function matchNames(text){
   const need=new Map(noName().map(p=>[p.u.toLowerCase(),p])),all=new Set([...P.values()].map(p=>(p.u||'').toLowerCase()).filter(Boolean)),out=new Map();
@@ -220,7 +224,7 @@ function dueList(){const t=today(),r=[];for(const[id,a]of Object.entries(acts)){
 const guide=`<div class="two"><div class="stack"><h3>Facebook 好友</h3><ol><li>開啟 Facebook 的「帳號管理中心」</li><li>選「你的資訊和權限」，再選匯出或下載你的資訊</li><li>只勾選<b>朋友</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div><div class="stack"><h3>Instagram 好友</h3><ol><li>同樣從「帳號管理中心」進入，帳號選 IG</li><li>只勾選<b>粉絲和追蹤中</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div></div><p>Meta 準備好後會通知你下載 ZIP，不用解壓縮，直接選進來。選單名稱可能略有不同。</p>`;
 
 function vToday(){
-  if(!P.size)return`<section class="empty"><h2>先把好友名單放進來</h2><p>名單只有你登入後看得到。</p>${guide}<div class="row">${btn('file','選擇匯出檔','p')}${btn('sheet','自行新增','','data-s="paste"')}</div></section>`;
+  if(!LP().length)return`<section class="empty"><h2>先把好友名單放進來</h2><p>名單只有你登入後看得到。</p>${guide}<div class="row">${btn('file','選擇匯出檔','p')}${btn('sheet','自行新增','','data-s="paste"')}</div></section>`;
   const d=S.day,t=today(),ids=picks(d),due=d===t?dueList():[];
   let h=`<div class="row sp"><h2>${d===t?'今天要互動的人':md(d)+'（'+DOW[parse(d).getDay()]+'）互動的人'}</h2>${ids.length&&ids.length<3?btn('draw','補滿 3 人'):''}</div>`;
   if(!ids.length)h+=`<section class="empty"><p>系統會優先挑邀約等級高、最久沒聯絡的人，也會盡量分散族群。</p><div class="row">${btn('draw','抽出 3 個人','p')}${btn('pick','自己指定')}</div></section>`;
@@ -251,12 +255,12 @@ function vFollow(){
   const l=S.seg==='biz'?biz:sale;if(!l.length)return h+`<section class="empty"><p>還沒有人。在「篩選」選了${S.seg==='biz'?'談制度':'轉銷售'}的人會出現在這裡。</p></section>`;
   return h+l.map(id=>{const p=P.get(id);return`<article class="card"><div class="row sp">${nameB(p)}${A(id).appt?`<b>約 ${md(A(id).appt)}${A(id).up?'，上線 '+esc(A(id).up):''}</b>`:''}</div>${tags(p)}${S.seg==='biz'?steps(id)+`<div class="chips">${btn('stage','成為夥伴','p',`data-id="${esc(id)}" data-k="partner"`)}${btn('stage','改走銷售','',`data-id="${esc(id)}" data-k="sale"`)}${btn('stage','先放著','',`data-id="${esc(id)}" data-k="hold"`)}</div>`:orders(id)+`<div class="chips">${btn('order','新增購買','p',`data-id="${esc(id)}"`)}${stage(id)==='sale'?btn('stage','先放著','',`data-id="${esc(id)}" data-k="hold"`):''}</div>`}</article>`}).join('')}
 
-const filt=()=>{const q=S.q.trim().toLowerCase();return[...P.values()].filter(p=>(!q||(p.n+' '+p.u+' '+p.loc+' '+p.g).toLowerCase().includes(q))&&(!S.fg||(S.fg==='-'?!p.g:p.g===S.fg))&&(!S.fl||(S.fl==='-'?!p.lv:p.lv===S.fl))&&(!S.fs||stage(p.id)===S.fs))};
+const filt=()=>{const q=S.q.trim().toLowerCase();return LP().filter(p=>(!q||(p.n+' '+p.u+' '+p.loc+' '+p.g).toLowerCase().includes(q))&&(!S.fg||(S.fg==='-'?!p.g:p.g===S.fg))&&(!S.fl||(S.fl==='-'?!p.lv:p.lv===S.fl))&&(!S.fs||stage(p.id)===S.fs))};
 const rows=()=>{const l=filt();return`<p class="mut">${l.length} 人</p><div>${l.slice(0,S.show).map(p=>`<div class="li">${S.sel?`<input type="checkbox" data-a="chk" data-id="${esc(p.id)}" aria-label="選取 ${esc(p.n)}" ${S.sel.has(p.id)?'checked':''}>`:''}${nameB(p)}${p.lv?`<span class="tag lv">${esc(p.lv)}</span>`:''}<span class="mut">${esc(p.g||p.src)}</span>${stage(p.id)!=='pool'?`<span class="tag">${STAGE[stage(p.id)]}</span>`:''}</div>`).join('')}</div>${l.length>S.show?btn('more','顯示更多'):''}`};
 function vList(){
-  if(!P.size)return vToday()+`<div>${btn('sheet','從備份還原','t','data-s="more"')}</div>`;
-  const no=[...P.values()].filter(p=>!p.g).length,nn=noName().length;
-  return`<div class="row sp"><h2>族群名單 ${P.size} 人</h2><div class="row">${btn('sheet','新增名單','p','data-s="paste"')}${btn('sheet','備份','','data-s="more"')}</div></div>
+  if(!LP().length)return vToday()+`<div>${btn('sheet','從備份還原','t','data-s="more"')}</div>`;
+  const no=LP().filter(p=>!p.g).length,nn=noName().length;
+  return`<div class="row sp"><h2>族群名單 ${LP().length} 人</h2><div class="row">${btn('sheet','新增名單','p','data-s="paste"')}${btn('sheet','備份','','data-s="more"')}</div></div>
 ${nn?`<section class="empty"><p>有 ${nn} 人只有 IG 帳號，還看不出是誰。</p><div>${btn('sheet','補上名字','p','data-s="names"')}</div></section>`:''}
 ${no?`<p>還有 ${no} 人沒分族群。按「批次整理」一次設定多人。</p>`:''}
 <input id="q" type="search" data-f="q" value="${esc(S.q)}" placeholder="搜尋姓名、族群、居住地" aria-label="搜尋">
@@ -376,7 +380,7 @@ ${S.mv?`<section class="empty"><p>要把 <b>${esc(P.get(S.mv)?.n)}</b> 放在哪
 <p class="mut">實線是已成為夥伴，虛線是還在談或規劃中的人。點 ＋ 新增，點名字可以換位置。</p>
 ${O.wait.length?`<h2>還沒排位置</h2><div>${O.wait.map(i=>`<div class="li">${nameB(P.get(i))}${btn('mv','安排位置','',`data-id="${esc(i)}"`)}</div>`).join('')}</div>`:''}`}
 const place=(id,up,side)=>{const old=structuredClone(acts[id]);edit(id,a=>a.org={up,side});S.mv=S.slot=S.sheet=null;toast(`${P.get(id).n} 已放到${up==='me'?'我':P.get(up).n}的${side==='L'?'左':'右'}線`,()=>{old?acts[id]=old:delete acts[id];save('act',id)})};
-const slotRows=()=>{const O=orgMap(),q=S.sq.trim().toLowerCase(),k={partner:0,biz:1,sale:2,pool:3,hold:4};return[...P.values()].filter(p=>!O.placed.has(p.id)&&!['stop','self'].includes(stage(p.id))&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).sort((a,b)=>k[stage(a.id)]-k[stage(b.id)]).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${STAGE[stage(p.id)]}</span>${btn('put','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">名單裡沒有符合的人，可以在上面直接新增。</p>'};
+const slotRows=()=>{const O=orgMap(),q=S.sq.trim().toLowerCase(),k={partner:0,biz:1,sale:2,pool:3,hold:4};return LP().filter(p=>!O.placed.has(p.id)&&!['stop','self'].includes(stage(p.id))&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).sort((a,b)=>k[stage(a.id)]-k[stage(b.id)]).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${STAGE[stage(p.id)]}</span>${btn('put','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">名單裡沒有符合的人，直接按上面的「放到組織圖」就可以。</p>'};
 
 function vDlg(){
   const head=t=>`<div class="row sp"><h2 style="overflow-wrap:anywhere;flex:1">${t}</h2>${btn('close','關閉')}</div>`;
@@ -390,8 +394,8 @@ function vDlg(){
   if(S.sheet==='more')return head('備份')+`<p>備份檔包含全部名單和紀錄，請存在安全的地方。</p><div class="row">${btn('backup','下載備份','p')}${btn('file','從備份還原')}</div>`;
   if(S.sheet==='pick'){return head('指定一個人')+`<input id="pq" data-f="pq" type="search" value="${esc(S.pq)}" placeholder="搜尋姓名" aria-label="搜尋姓名"><div id="pr">${pickRows()}</div>`}
   if(S.sheet==='row')return head(TB[S.tb].t+'：新增一列')+`<h3>從名單選</h3><input id="rq" type="search" data-f="rq" value="${esc(S.sq)}" placeholder="搜尋姓名" aria-label="搜尋姓名"><div id="rr">${rowPick()}</div><hr><h3>不在名單裡</h3><form id="rf" class="stack"><label>姓名<input id="r-n" required autocomplete="off"></label><div><button class="p">新增</button></div></form>`;
-  if(S.sheet==='slot'&&S.slot)return head(`放到${S.slot.up==='me'?'我':esc(P.get(S.slot.up)?.n)}的${S.slot.side==='L'?'左':'右'}線`)+`<h3>直接輸入新的人</h3><form id="sf" class="stack"><div class="two"><label>姓名<input id="s-n" required autocomplete="off"></label><label>狀態<select id="s-s">${opt('partner','已成為夥伴','partner')}${opt('biz','談制度','partner')}</select></label></div><div><button class="p">新增</button></div></form><hr><h3>從名單選</h3><input id="sq" type="search" data-f="sq" value="${esc(S.sq)}" placeholder="搜尋姓名" aria-label="搜尋姓名"><div id="sr">${slotRows()}</div>`;
-  if(S.sheet==='node'){const p=P.get(S.nid);if(!p)return'';const n=orgMap().under(p.id).length,D=`data-id="${esc(p.id)}"`;return head(esc(p.n)+at(p))+`<p>${STAGE[stage(p.id)]}，底下有 ${n} 人</p><div class="row">${btn('open','看客戶資料','p',D)}${stage(p.id)!=='partner'?btn('nodeok','成為夥伴','',D):''}${btn('mv','換位置','',D)}</div><hr><div>${btn('out','移出組織圖','d',D)}</div><p class="mut">移出後，人還是在名單裡。${n?`底下的 ${n} 人會移到「還沒排位置」。`:''}</p>`}
+  if(S.sheet==='slot'&&S.slot)return head(`放到${S.slot.up==='me'?'我':esc(P.get(S.slot.up)?.n)}的${S.slot.side==='L'?'左':'右'}線`)+`<form id="sf" class="stack"><label>直接打名字<input id="sq" data-f="sq" value="${esc(S.sq)}" required autocomplete="off" placeholder="不用是名單裡的人"></label><label>狀態<select id="s-s">${opt('partner','已成為夥伴','partner')}${opt('biz','談制度','partner')}</select></label><div><button class="p">放到組織圖</button></div></form><hr><h3>或從名單選</h3><div id="sr">${slotRows()}</div>`;
+  if(S.sheet==='node'){const p=P.get(S.nid);if(!p)return'';const n=orgMap().under(p.id).length,D=`data-id="${esc(p.id)}"`;return head(esc(p.n)+at(p))+`<p>${STAGE[stage(p.id)]}，底下有 ${n} 人${p.o?'。只在組織圖上，不在名單裡':''}</p><div class="row">${btn('open','看客戶資料','p',D)}${stage(p.id)!=='partner'?btn('nodeok','成為夥伴','',D):''}${btn('mv','換位置','',D)}${p.o?btn('tolist','加入名單','',D):''}</div><hr><div>${btn('out','移出組織圖','d',D)}</div><p class="mut">${p.o?'他不在名單裡，移出後就會刪除。':'移出後，人還是在名單裡。'}${n?`底下的 ${n} 人會移到「還沒排位置」。`:''}</p>`}
   if(S.sheet==='names')return head('補上名字')+`<p>用電腦操作，手機沒辦法複製這份清單。</p><ol><li>開啟 <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram 網頁版</a>，進入自己的個人檔案，點「粉絲」</li><li>把清單一直往下滑到最底，讓所有人都載入</li><li>按 ⌘A 全選，再按 ⌘C 複製（Windows 用 Ctrl）</li><li>回到這裡貼上</li></ol><label>貼在這裡<textarea id="nt" data-f="names" rows="5">${esc(S.names)}</textarea></label><p id="nr" role="status">${namesMsg()}</p><div>${btn('names','套用名字','p')}</div><p class="mut">可以分次貼。你自己改過的名字不會被蓋掉。</p>`;
   if(S.sheet==='info'){const p=P.get(S.iid);return p?head(esc(p.n)+' 的客戶資訊')+'<p class="mut">知道多少填多少，輸入後自動儲存。</p>'+infoF(p)+`<div>${btn('close','完成','p')}</div>`:''}
   if(S.sheet==='order')return head('新增購買')+`<form id="of" class="stack"><label>購買產品<input id="op" required></label><div class="two"><label>購買日期<input id="od" type="date" value="${today()}" required></label><label>價差<input id="ox" inputmode="decimal"></label><label>BV<input id="ob" inputmode="decimal"></label><label>iBV<input id="oi" inputmode="decimal"></label></div><p class="mut">會自動排第 1、3、7、14、21 天回訪。</p><div><button class="p">儲存</button></div></form>`;
@@ -406,7 +410,7 @@ ${fld('ibv','家中可轉移消費（iBV）')}${fld('like','喜歡的 BV 商品'
 <hr><h3>互動紀錄</h3>${(a.logs||[]).filter(l=>did(l)||l.n).sort((x,y)=>x.d<y.d?1:-1).map(l=>`<p><b>${md(l.d)}</b>　${[...TYPES.filter(([k])=>l.t?.includes(k)),...SIG.filter(([k])=>l.s?.includes(k))].map(x=>x[1]).join('、')}${l.n?'<br>'+esc(l.n):''}</p>`).join('')||'<p class="mut">還沒有紀錄</p>'}
 <hr><div>${btn('del','從名單刪除','d',D)}</div>`}
 const namesMsg=()=>{if(!S.names.trim())return'';const m=matchNames(S.names);return m.size?`找到 ${m.size} 人的名字，例如：${[...m].slice(0,3).map(([i,n])=>esc(P.get(i).u+' → '+n)).join('、')}`:'沒有對到名單裡的帳號，請確認複製的是粉絲或追蹤中清單'};
-const pickRows=()=>{const q=S.pq.trim().toLowerCase(),x=new Set(picks(S.day));return[...P.values()].filter(p=>!x.has(p.id)&&stage(p.id)!=='stop'&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${esc(p.g||p.src)}</span>${btn('take','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">找不到符合的人</p>'};
+const pickRows=()=>{const q=S.pq.trim().toLowerCase(),x=new Set(picks(S.day));return LP().filter(p=>!x.has(p.id)&&stage(p.id)!=='stop'&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${esc(p.g||p.src)}</span>${btn('take','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">找不到符合的人</p>'};
 
 let dirty=false,down=false,lastToday=today();
 const typing=()=>{const e=document.activeElement;return e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!/checkbox|file/.test(e.type)&&e.isConnected};
@@ -457,7 +461,7 @@ const ACT={
       edit(p.id,a=>{for(const[k,v]of Object.entries(x.a)){if(Array.isArray(v)){const have=new Set((a[k]||[]).map(o=>o.id));a[k]=[...(a[k]||[]),...v.filter(o=>!have.has(o.id))]}else if(k==='steps')a.steps={...v,...a.steps};else a[k]??=v}})}
     for(const[k,v]of Object.entries(j.days||{})){const c=structuredClone(days[k]||{});if(v.r){const have=new Set((c.r||[]).map(o=>o.id));c.r=[...(c.r||[]),...v.r.filter(o=>!have.has(o.id))]}if(v.v)c.v={...v.v,...c.v};days[k]=c;save('days',k)}
     S.imp=null;S.sheet=null;S.tab='table';S.ord=null;toast(`已加入舊表資料，新增 ${n} 人`)},
-  restore(b){if(!armed(b,'再按一次，取代目前資料'))return false;const j=S.imp.backup;remove([...P.keys()]);
+  restore(b){if(!armed(b,'再按一次，取代目前資料'))return false;const j=S.imp.backup;remove([...P.keys()],true);
     for(const c of Object.keys(roster)){delete roster[c];save('roster',c)}for(const d of Object.keys(days)){delete days[d];save('days',d)}
     (j.people||[]).forEach((p,i)=>{const c='c'+String(Math.floor(i/CH)).padStart(3,'0');(roster[c]??={p:[]}).p.push(p);save('roster',c)});
     for(const[k,v]of Object.entries(j.acts||{})){acts[k]=v;save('act',k)}for(const[k,v]of Object.entries(j.days||{})){days[k]=v;save('days',k)}
@@ -469,8 +473,8 @@ const ACT={
   chk(b){b.checked?S.sel.add(b.dataset.id):S.sel.delete(b.dataset.id);$('cnt').textContent=`已選 ${S.sel.size} 人`;return false},
   bulk(){if(!S.sel.size){toast('先勾選要整理的人');return false}const o={};if($('bg').value.trim())o.g=$('bg').value.trim();if($('bl').value.trim())o.loc=$('bl').value.trim();if($('bv').value)o.lv=$('bv').value;if(!Object.keys(o).length){toast('先填要套用的族群、居住地或等級');return false}
     const old=[...S.sel].map(i=>{const p=P.get(i);return[i,{g:p.g,loc:p.loc,lv:p.lv}]});S.sel.forEach(i=>base(i,o));toast(`已更新 ${S.sel.size} 人`,()=>old.forEach(([i,v])=>base(i,v)));S.sel=new Set()},
-  bdel(b){if(!S.sel.size){toast('先勾選要刪除的人');return false}if(!armed(b,`再按一次，刪除 ${S.sel.size} 人`))return false;const n=S.sel.size;remove(S.sel);S.sel=new Set();toast(`已刪除 ${n} 人`)},
-  del(b){if(!armed(b,'再按一次，刪除這個人和紀錄'))return false;remove([b.dataset.id]);S.open=null;toast('已刪除')},
+  bdel(b){if(!S.sel.size){toast('先勾選要刪除的人');return false}if(!armed(b,`再按一次，刪除 ${S.sel.size} 人`))return false;const n=S.sel.size,k=remove(S.sel);S.sel=new Set();toast(`已從名單刪除 ${n} 人${k?`，其中 ${k} 人保留在組織圖`:''}`)},
+  del(b){if(!armed(b,'再按一次，刪除這個人和紀錄'))return false;const k=remove([b.dataset.id]);S.open=null;toast(k?'已從名單刪除，組織圖上保留':'已刪除')},
   wk(b){S.week=add(S.week,+b.dataset.n)},
   scr(b){const id=b.dataset.id,w=S.week,k=b.dataset.k,old=structuredClone(acts[id]);edit(id,a=>{a.scr={...a.scr,[w]:k};a.stage=k;if(k==='hold')a.until=add(today(),60);else delete a.until});toast(`${P.get(id).n}：${k==='pool'?'繼續互動':STAGE[k]}`,()=>{acts[id]=old;save('act',id)})},
   unscr(b){edit(b.dataset.id,a=>{delete a.scr[S.week];a.stage='pool';delete a.until})},
@@ -483,8 +487,9 @@ const ACT={
   slot(b){const{up,side}=b.dataset;if(S.mv)return place(S.mv,up,side);S.slot={up,side};S.sq='';S.sheet='slot'},
   put(b){place(b.dataset.id,S.slot.up,S.slot.side)},
   node(b){S.nid=b.dataset.id;S.sheet='node'},nodeok(b){S.sheet=null;setStage(b.dataset.id,'partner')},
+  tolist(b){base(b.dataset.id,{o:0,src:'手動'});S.sheet=null;toast(P.get(b.dataset.id).n+' 已加入名單')},
   mv(b){S.mv=b.dataset.id;S.sheet=S.open=null;S.fold.clear();scrollTo(0,0)},mvx(){S.mv=null},
-  out(b){if(!armed(b,'再按一次，移出組織圖'))return false;const id=b.dataset.id,old=structuredClone(acts[id]);edit(id,a=>delete a.org);S.sheet=null;toast(`${P.get(id).n} 已移出組織圖`,()=>{acts[id]=old;save('act',id)})},
+  out(b){if(!armed(b,'再按一次，移出組織圖'))return false;const id=b.dataset.id,old=structuredClone(acts[id]),p=P.get(id);S.sheet=null;if(p.o){const c=p._c,q={...p};remove([id],true);toast(`${q.n} 已移出組織圖`,()=>{(roster[c]??={p:[]}).p.push(q);save('roster',c);index();acts[id]=old;save('act',id)});return}edit(id,a=>delete a.org);toast(`${P.get(id).n} 已移出組織圖`,()=>{acts[id]=old;save('act',id)})},
   fold(b){const i=b.dataset.id;S.fold.has(i)?S.fold.delete(i):S.fold.add(i)},
   zoom(b){S.zm=Math.min(1.5,Math.max(.3,S.zm+ +b.dataset.z))},
   fit(){const b=$('orgbox'),k=S.zm;$('org').style.zoom=1;const w=$('org').scrollWidth;S.zm=Math.max(.3,Math.min(1,(b.clientWidth-24)/w));S.fit=1},
@@ -496,8 +501,8 @@ addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)
 addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='rf'){const n=$('r-n').value.trim();if(!n)return;if([...P.values()].some(p=>p.n===n))return toast(`${n} 已經在名單裡，請從上面選`);
     addPeople([{n,src:'手動'}]);document.activeElement?.blur();addRow([...P.values()].find(p=>p.n===n&&p.src==='手動').id);render();return}
-  if(e.target.id==='sf'){const n=$('s-n').value.trim(),st=$('s-s').value;if(!n)return;if([...P.values()].some(p=>p.n===n))return toast(`${n} 已經在名單裡，請從下面選`);
-    addPeople([{n,src:'手動'}]);const p=[...P.values()].find(p=>p.n===n&&p.src==='手動');edit(p.id,a=>{a.stage=st;if(st==='partner')a.pd=today()});document.activeElement?.blur();place(p.id,S.slot.up,S.slot.side);render();return}
+  if(e.target.id==='sf'){const n=$('sq').value.trim(),st=$('s-s').value;if(!n)return;const same=LP().find(p=>p.n===n);if(same&&!orgMap().placed.has(same.id)&&S.dup!==n){S.dup=n;return toast(`名單裡有同名的 ${n}。是同一人請從下面選，不是的話再按一次`)}S.dup='';
+    const u=uidOf();addPeople([{n,u,src:'組織'}]);const p=[...P.values()].find(p=>p.u===u);base(p.id,{u:'',o:1});edit(p.id,a=>{a.stage=st;if(st==='partner')a.pd=today()});document.activeElement?.blur();place(p.id,S.slot.up,S.slot.side);render();return}
   if(e.target.id==='nf'){const o=S.one,n=(o.n||'').trim();if(!n)return;
     if([...P.values()].some(p=>p.n===n&&p.src==='手動'))return toast(`${n} 已經在名單裡，同名的人請加註區分`);
     addPeople([{n,src:'手動'}],(o.g||'').trim());const p=[...P.values()].find(p=>p.n===n&&p.src==='手動');base(p.id,{loc:(o.loc||'').trim(),lv:o.lv||''});
