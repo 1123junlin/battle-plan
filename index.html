@@ -99,7 +99,7 @@ const FORM=[['fam','F 家庭','婚姻、小孩、家人狀況'],['job','O 職業
 const infoN=p=>[...INFO,...FORM].filter(([k])=>k==='_loc'?p.loc:A(p.id)[k]).length;
 const infoF=p=>{const a=A(p.id),D=`data-id="${esc(p.id)}"`;return`<div class="two">${INFO.map(([k,l,h])=>`<label>${l}<input id="i-${k}" ${k==='_loc'?'data-f="base" data-k="loc"':`data-f="act" data-k="${k}"`} ${D} ${k==='tel'?'type="tel"':k==='mail'?'type="email"':''} value="${esc(k==='_loc'?p.loc:a[k])}" placeholder="${h}"></label>`).join('')}</div><h3>FORMHD</h3>${FORM.map(([k,l,h])=>`<label>${l}<textarea id="i-${k}" rows="2" data-f="act" data-k="${k}" ${D} placeholder="${h}">${esc(a[k])}</textarea></label>`).join('')}`};
 const MS=[1,3,7,14,21],CH=150;
-const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',pickFor:null,pq:''};
+const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',one:{},pickFor:null,pq:''};
 let roster={},acts={},days={},root=null,ready=false,P=new Map(),dead='';
 
 /* ---------- 儲存 ---------- */
@@ -184,7 +184,7 @@ function dueList(){const t=today(),r=[];for(const[id,a]of Object.entries(acts)){
 const guide=`<div class="two"><div class="stack"><h3>Facebook 好友</h3><ol><li>開啟 Facebook 的「帳號管理中心」</li><li>選「你的資訊和權限」，再選匯出或下載你的資訊</li><li>只勾選<b>朋友</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div><div class="stack"><h3>Instagram 好友</h3><ol><li>同樣從「帳號管理中心」進入，帳號選 IG</li><li>只勾選<b>粉絲和追蹤中</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div></div><p>Meta 準備好後會通知你下載 ZIP，不用解壓縮，直接選進來。選單名稱可能略有不同。</p>`;
 
 function vToday(){
-  if(!P.size)return`<section class="empty"><h2>先把好友名單放進來</h2><p>名單只有你登入後看得到。</p>${guide}<div class="row">${btn('file','選擇匯出檔','p')}${btn('sheet','貼上姓名','','data-s="paste"')}</div></section>`;
+  if(!P.size)return`<section class="empty"><h2>先把好友名單放進來</h2><p>名單只有你登入後看得到。</p>${guide}<div class="row">${btn('file','選擇匯出檔','p')}${btn('sheet','自行新增','','data-s="paste"')}</div></section>`;
   const d=S.day,t=today(),ids=picks(d),due=d===t?dueList():[];
   let h=`<div class="row sp"><h2>${d===t?'今天要互動的人':md(d)+'（'+DOW[parse(d).getDay()]+'）互動的人'}</h2>${ids.length&&ids.length<3?btn('draw','補滿 3 人'):''}</div>`;
   if(!ids.length)h+=`<section class="empty"><p>系統會優先挑邀約等級高、最久沒聯絡的人，也會盡量分散族群。</p><div class="row">${btn('draw','抽出 3 個人','p')}${btn('pick','自己指定')}</div></section>`;
@@ -230,7 +230,7 @@ const gl=()=>`<datalist id="gl">${groups().map(g=>`<option value="${esc(g)}">`).
 
 function vDlg(){
   const head=t=>`<div class="row sp"><h2 style="overflow-wrap:anywhere;flex:1">${t}</h2>${btn('close','關閉')}</div>`;
-  if(S.sheet==='paste')return head('新增名單')+`<label>貼上姓名，一行一個<textarea id="pt" data-f="paste" rows="7">${esc(S.paste)}</textarea></label><label>族群（可以之後再分）<input id="pg" data-f="pg" value="${esc(S.pg)}" list="gl"></label><div>${btn('padd','加入名單','p')}</div><hr><h3>從 FB／IG 匯入</h3>${guide}<div>${btn('file','選擇匯出檔')}</div>`;
+  if(S.sheet==='paste')return head('新增名單')+`<h3>自己新增一位</h3><form id="nf" class="stack"><label>姓名<input id="o-n" data-f="one" data-k="n" required value="${esc(S.one.n)}" autocomplete="off"></label><div class="two"><label>族群<input id="o-g" data-f="one" data-k="g" list="gl" value="${esc(S.one.g)}" placeholder="例如 高中同學"></label><label>居住地<input id="o-loc" data-f="one" data-k="loc" value="${esc(S.one.loc)}"></label><label>邀約等級<select id="o-lv" data-f="one" data-k="lv">${opt('','未設定',S.one.lv||'')}${Object.entries(LV).map(([k,t])=>opt(k,t,S.one.lv)).join('')}</select></label></div><div class="row"><button class="p" value="more">儲存，再加一位</button><button value="info">儲存並填客戶資訊</button></div></form><hr><h3>一次新增多位</h3><label>貼上姓名，一行一個<textarea id="pt" data-f="paste" rows="7">${esc(S.paste)}</textarea></label><label>族群（可以之後再分）<input id="pg" data-f="pg" value="${esc(S.pg)}" list="gl"></label><div>${btn('padd','加入名單','p')}</div><hr><h3>從 FB／IG 匯入</h3>${guide}<div>${btn('file','選擇匯出檔')}</div>`;
   if(S.sheet==='import'){const o=S.imp;if(o.busy)return head('讀取檔案中');
     if(o.backup)return head('還原備份')+`<p>這份備份有 ${(o.backup.people||[]).length} 人。還原會取代目前的 ${P.size} 人和所有紀錄。</p><div>${btn('restore','確認還原','d')}</div>`;
     const ig=igList();if(!o.fb.length&&!ig.length&&!o.ing.length)return head('讀不到名單')+`<p>${o.bad?esc(o.bad)+' 無法讀取。':''}檔案裡沒有找到好友名單。請確認匯出時格式選的是 JSON，並且有勾選「朋友」或「粉絲和追蹤中」。</p><div>${btn('file','重新選檔','p')}</div>`;
@@ -315,12 +315,19 @@ const ACT={
   mile(b){edit(b.dataset.id,a=>{const o=a.orders.find(o=>o.id===b.dataset.o),m=b.dataset.m;o.f=o.f||{};o.f[m]?delete o.f[m]:o.f[m]=today()})}
 };
 addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;if(ACT[b.dataset.a](b)!==false)render()});
-addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='of')return;const v=i=>$(i).value.trim();const o={id:uidOf(),p:v('op'),d:v('od'),diff:v('ox'),bv:v('ob'),ibv:v('oi'),f:{}};
+addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='nf'){const o=S.one,n=(o.n||'').trim();if(!n)return;
+    if([...P.values()].some(p=>p.n===n&&p.src==='手動'))return toast(`${n} 已經在名單裡，同名的人請加註區分`);
+    addPeople([{n,src:'手動'}],(o.g||'').trim());const p=[...P.values()].find(p=>p.n===n&&p.src==='手動');base(p.id,{loc:(o.loc||'').trim(),lv:o.lv||''});
+    document.activeElement?.blur();S.one={g:o.g};
+    if(e.submitter?.value==='info'){S.iid=p.id;S.sheet='info'}toast('已新增 '+n);render();if(S.sheet==='paste')$('o-n').focus();return}
+  if(e.target.id!=='of')return;const v=i=>$(i).value.trim();const o={id:uidOf(),p:v('op'),d:v('od'),diff:v('ox'),bv:v('ob'),ibv:v('oi'),f:{}};
   edit(S.oid,a=>{a.orders=[...(a.orders||[]),o];if(!a.stage||a.stage==='pool'||a.stage==='hold'){a.stage='sale';delete a.until}});document.activeElement?.blur();S.sheet=null;toast('已新增，回訪提醒排好了');render()});
 addEventListener('input',e=>{const x=e.target,f=x.dataset?.f,v=x.value,D=x.dataset;if(!f||!ready)return;
   if(f==='q'||f==='fg'||f==='fl'||f==='fs'){S[f]=v;S.show=80;$('rows').innerHTML=rows()}
   else if(f==='pq'){S.pq=v;$('pr').innerHTML=pickRows()}
   else if(f==='paste'||f==='pg')S[f]=v;
+  else if(f==='one')S.one[D.k]=v;
   else if(f==='log')editLog(D.id,D.d,l=>l.n=v),dirty=true;
   else if(f==='act')edit(D.id,a=>a[D.k]=v),dirty=true;
   else if(f==='base'){if(D.k==='n'&&!v.trim())return;base(D.id,{[D.k]:v});dirty=true}
