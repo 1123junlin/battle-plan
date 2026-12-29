@@ -99,7 +99,7 @@ const FORM=[['fam','F 家庭','婚姻、小孩、家人狀況'],['job','O 職業
 const infoN=p=>[...INFO,...FORM].filter(([k])=>k==='_loc'?p.loc:A(p.id)[k]).length;
 const infoF=p=>{const a=A(p.id),D=`data-id="${esc(p.id)}"`;return`<div class="two">${INFO.map(([k,l,h])=>`<label>${l}<input id="i-${k}" ${k==='_loc'?'data-f="base" data-k="loc"':`data-f="act" data-k="${k}"`} ${D} ${k==='tel'?'type="tel"':k==='mail'?'type="email"':''} value="${esc(k==='_loc'?p.loc:a[k])}" placeholder="${h}"></label>`).join('')}</div><h3>FORMHD</h3>${FORM.map(([k,l,h])=>`<label>${l}<textarea id="i-${k}" rows="2" data-f="act" data-k="${k}" ${D} placeholder="${h}">${esc(a[k])}</textarea></label>`).join('')}`};
 const MS=[1,3,7,14,21],CH=150;
-const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',one:{},pickFor:null,pq:''};
+const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',one:{},names:'',pickFor:null,pq:''};
 let roster={},acts={},days={},root=null,ready=false,P=new Map(),dead='';
 
 /* ---------- 儲存 ---------- */
@@ -155,6 +155,17 @@ function readJson(name,j,o){
   const fb=j?.friends_v2||j?.friends;if(Array.isArray(fb)){fb.forEach(x=>o.fb.push(fix(x.name)));return}
   const ing=j?.relationships_following;if(Array.isArray(ing)){ing.forEach(x=>o.ing.push(igUser(x)));return}
   const ers=j?.relationships_followers||(Array.isArray(j)&&j[0]?.string_list_data?j:null);if(ers)ers.forEach(x=>o.ers.push(igUser(x)))}
+const noName=()=>[...P.values()].filter(p=>p.src==='IG'&&p.u&&p.n===p.u);
+/* IG 清單複製出來是「帳號換行名字」 */
+function matchNames(text){
+  const need=new Map(noName().map(p=>[p.u.toLowerCase(),p])),all=new Set([...P.values()].map(p=>(p.u||'').toLowerCase()).filter(Boolean)),out=new Map();
+  const L=text.split(/\n/).map(x=>x.trim()).filter(x=>x&&!/^[·•]$|^(追蹤|追蹤中|移除|已要求|訊息|發送訊息|已驗證|Follow|Following|Remove|Requested|Message|Verified)$|(大頭貼照|profile picture)$/.test(x));
+  const like=x=>/^[a-z0-9._]{2,30}$/.test(x||'');
+  L.forEach((x,i)=>{const p=need.get(x.toLowerCase()),n=L[i+1];if(!p||out.has(p.id)||!n)return;
+    if(n!==x&&all.has(n.toLowerCase()))return;
+    if(n!==x&&like(n)&&L[i+2]&&!like(L[i+2]))return;
+    if(n.toLowerCase()!==x.toLowerCase())out.set(p.id,n.slice(0,80))});
+  return out}
 const lib=()=>window.JSZip?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;s.onerror=x;document.head.append(s)});
 async function readFiles(fs){
   const o={fb:[],ing:[],ers:[],bad:''};S.imp={busy:true};render();
@@ -172,7 +183,8 @@ const btn=(a,t,c='',d='')=>`<button type="button" class="${c}" data-a="${a}" ${d
 const opt=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
 const link=p=>{const u=p.src==='IG'&&p.u?'https://www.instagram.com/'+encodeURIComponent(p.u)+'/':p.src==='FB'?'https://www.facebook.com/search/people/?q='+encodeURIComponent(p.n):'';return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${p.src==='IG'?'開啟 IG':'在 FB 搜尋'}</a>`:''};
 const tags=p=>`<div class="row">${p.lv?`<span class="tag lv">等級 ${esc(p.lv)}</span>`:''}${[p.src,p.g,p.loc].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}${link(p)}</div>`;
-const nameB=p=>btn('open',esc(p.n),'name',`data-id="${esc(p.id)}"`);
+const at=p=>p.src==='IG'&&p.u&&p.n!==p.u?`<br><span class="mut" style="font-weight:400">@${esc(p.u)}</span>`:'';
+const nameB=p=>btn('open',esc(p.n)+at(p),'name',`data-id="${esc(p.id)}"`);
 const logBox=(id,d)=>{const l=logOf(id,d)||{},D=`data-id="${esc(id)}" data-d="${d}"`;return`<div class="chips" role="group" aria-label="互動方式">${TYPES.map(([k,t])=>btn('type',t,'',`${D} data-k="${k}" aria-pressed="${!!l.t?.includes(k)}"`)).join('')}</div>
 <div><p class="mut" style="margin-bottom:6px">對方的反應</p><div class="chips" role="group" aria-label="對方的反應">${SIG.map(([k,t])=>btn('sig',t,'',`${D} data-k="${k}" aria-pressed="${!!l.s?.includes(k)}"`)).join('')}</div></div>
 <textarea id="n-${esc(id)}-${d}" data-f="log" ${D} rows="2" aria-label="這次聊了什麼" placeholder="這次聊了什麼">${esc(l.n)}</textarea>`};
@@ -219,8 +231,9 @@ const filt=()=>{const q=S.q.trim().toLowerCase();return[...P.values()].filter(p=
 const rows=()=>{const l=filt();return`<p class="mut">${l.length} 人</p><div>${l.slice(0,S.show).map(p=>`<div class="li">${S.sel?`<input type="checkbox" data-a="chk" data-id="${esc(p.id)}" aria-label="選取 ${esc(p.n)}" ${S.sel.has(p.id)?'checked':''}>`:''}${nameB(p)}${p.lv?`<span class="tag lv">${esc(p.lv)}</span>`:''}<span class="mut">${esc(p.g||p.src)}</span>${stage(p.id)!=='pool'?`<span class="tag">${STAGE[stage(p.id)]}</span>`:''}</div>`).join('')}</div>${l.length>S.show?btn('more','顯示更多'):''}`};
 function vList(){
   if(!P.size)return vToday()+`<div>${btn('sheet','從備份還原','t','data-s="more"')}</div>`;
-  const no=[...P.values()].filter(p=>!p.g).length;
+  const no=[...P.values()].filter(p=>!p.g).length,nn=noName().length;
   return`<div class="row sp"><h2>族群名單 ${P.size} 人</h2><div class="row">${btn('sheet','新增名單','p','data-s="paste"')}${btn('sheet','備份','','data-s="more"')}</div></div>
+${nn?`<section class="empty"><p>有 ${nn} 人只有 IG 帳號，還看不出是誰。</p><div>${btn('sheet','補上名字','p','data-s="names"')}</div></section>`:''}
 ${no?`<p>還有 ${no} 人沒分族群。按「批次整理」一次設定多人。</p>`:''}
 <input id="q" type="search" data-f="q" value="${esc(S.q)}" placeholder="搜尋姓名、族群、居住地" aria-label="搜尋">
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><select id="fg" data-f="fg" aria-label="族群">${opt('','全部族群',S.fg)}${opt('-','未分族群',S.fg)}${groups().map(g=>opt(g,g,S.fg)).join('')}</select><select id="fl" data-f="fl" aria-label="邀約等級">${opt('','全部等級',S.fl)}${opt('-','未設等級',S.fl)}${'高中低'.split('').map(l=>opt(l,'等級 '+l,S.fl)).join('')}</select><select id="fs" data-f="fs" aria-label="狀態">${opt('','全部狀態',S.fs)}${Object.entries(STAGE).map(([k,t])=>opt(k,t,S.fs)).join('')}</select></div>
@@ -238,11 +251,12 @@ function vDlg(){
     return head('確認匯入')+`${o.fb.length?`<p>Facebook 好友 <b>${o.fb.length}</b> 人</p>`:''}${ig.length||o.ing.length?`<p>Instagram <b>${ig.length}</b> 人</p>`:''}${o.ing.length&&o.ers.length?`<label class="row" style="color:var(--ink);font-size:17px"><input type="checkbox" id="mu" data-a="mutual" style="margin:0" ${S.mutual?'checked':''}>只要互相追蹤的人</label>`:''}<p class="mut">例如：${l.map(esc).join('、')}</p><p class="mut">已經在名單裡的人會自動略過。IG 只提供帳號名稱，之後可以改成本名。</p><div>${btn('imp','匯入名單','p')}</div>`}
   if(S.sheet==='more')return head('備份')+`<p>備份檔包含全部名單和紀錄，請存在安全的地方。</p><div class="row">${btn('backup','下載備份','p')}${btn('file','從備份還原')}</div>`;
   if(S.sheet==='pick'){return head('指定一個人')+`<input id="pq" data-f="pq" type="search" value="${esc(S.pq)}" placeholder="搜尋姓名" aria-label="搜尋姓名"><div id="pr">${pickRows()}</div>`}
+  if(S.sheet==='names')return head('補上名字')+`<p>用電腦操作，手機沒辦法複製這份清單。</p><ol><li>開啟 <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram 網頁版</a>，進入自己的個人檔案，點「粉絲」</li><li>把清單一直往下滑到最底，讓所有人都載入</li><li>按 ⌘A 全選，再按 ⌘C 複製（Windows 用 Ctrl）</li><li>回到這裡貼上</li></ol><label>貼在這裡<textarea id="nt" data-f="names" rows="5">${esc(S.names)}</textarea></label><p id="nr" role="status">${namesMsg()}</p><div>${btn('names','套用名字','p')}</div><p class="mut">可以分次貼。你自己改過的名字不會被蓋掉。</p>`;
   if(S.sheet==='info'){const p=P.get(S.iid);return p?head(esc(p.n)+' 的客戶資訊')+'<p class="mut">知道多少填多少，輸入後自動儲存。</p>'+infoF(p)+`<div>${btn('close','完成','p')}</div>`:''}
   if(S.sheet==='order')return head('新增購買')+`<form id="of" class="stack"><label>購買產品<input id="op" required></label><div class="two"><label>購買日期<input id="od" type="date" value="${today()}" required></label><label>價差<input id="ox" inputmode="decimal"></label><label>BV<input id="ob" inputmode="decimal"></label><label>iBV<input id="oi" inputmode="decimal"></label></div><p class="mut">會自動排第 1、3、7、14、21 天回訪。</p><div><button class="p">儲存</button></div></form>`;
   const p=P.get(S.open);if(!p)return'';const a=A(p.id),D=`data-id="${esc(p.id)}"`,st=stage(p.id),t=today();
   const fld=(k,l,r)=>`<label>${l}${r?`<textarea id="x-${k}" rows="${r}" data-f="act" data-k="${k}" ${D}>${esc(a[k])}</textarea>`:`<input id="x-${k}" data-f="act" data-k="${k}" ${D} value="${esc(a[k])}">`}</label>`;
-  return head(esc(p.n))+tags(p)+`<div class="two"><label>姓名<input id="b-n" data-f="base" data-k="n" ${D} value="${esc(p.n)}"></label><label>族群<input id="b-g" list="gl" data-f="base" data-k="g" ${D} value="${esc(p.g)}"></label><label>邀約等級<select id="b-lv" data-f="base" data-k="lv" ${D}>${opt('','未設定',p.lv)}${Object.entries(LV).map(([k,x])=>opt(k,x,p.lv)).join('')}</select></label><label>狀態<select id="stg" data-f="stage" ${D}>${Object.entries(STAGE).map(([k,x])=>opt(k,x,st)).join('')}</select></label><label>ABC／約見日期<input id="x-appt" type="date" data-f="act" data-k="appt" ${D} value="${esc(a.appt)}"></label></div>
+  return head(esc(p.n)+at(p))+tags(p)+`<div class="two"><label>姓名<input id="b-n" data-f="base" data-k="n" ${D} value="${esc(p.n)}"></label><label>族群<input id="b-g" list="gl" data-f="base" data-k="g" ${D} value="${esc(p.g)}"></label><label>邀約等級<select id="b-lv" data-f="base" data-k="lv" ${D}>${opt('','未設定',p.lv)}${Object.entries(LV).map(([k,x])=>opt(k,x,p.lv)).join('')}</select></label><label>狀態<select id="stg" data-f="stage" ${D}>${Object.entries(STAGE).map(([k,x])=>opt(k,x,st)).join('')}</select></label><label>ABC／約見日期<input id="x-appt" type="date" data-f="act" data-k="appt" ${D} value="${esc(a.appt)}"></label></div>
 <hr><h3>記錄今天的互動</h3>${logBox(p.id,t)}
 <hr><h3>客戶資訊</h3>${infoF(p)}<h3>事業與產品需求</h3>${fld('sat','現況滿意度')}${fld('plan','未來規劃',2)}${fld('need','產品需求',2)}
 ${['biz','partner'].includes(st)||a.steps?`<hr><h3>談制度進度</h3>${fld('up','這次搭配的上線（A）')}${steps(p.id)}`:''}
@@ -250,7 +264,8 @@ ${['biz','partner'].includes(st)||a.steps?`<hr><h3>談制度進度</h3>${fld('up
 ${fld('ibv','家中可轉移消費（iBV）')}${fld('like','喜歡的 BV 商品')}${fld('ref','身邊潛在名單',2)}
 <hr><h3>互動紀錄</h3>${(a.logs||[]).filter(l=>did(l)||l.n).sort((x,y)=>x.d<y.d?1:-1).map(l=>`<p><b>${md(l.d)}</b>　${[...TYPES.filter(([k])=>l.t?.includes(k)),...SIG.filter(([k])=>l.s?.includes(k))].map(x=>x[1]).join('、')}${l.n?'<br>'+esc(l.n):''}</p>`).join('')||'<p class="mut">還沒有紀錄</p>'}
 <hr><div>${btn('del','從名單刪除','d',D)}</div>`}
-const pickRows=()=>{const q=S.pq.trim().toLowerCase(),x=new Set(picks(S.day));return[...P.values()].filter(p=>!x.has(p.id)&&stage(p.id)!=='stop'&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}</b><span class="mut">${esc(p.g||p.src)}</span>${btn('take','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">找不到符合的人</p>'};
+const namesMsg=()=>{if(!S.names.trim())return'';const m=matchNames(S.names);return m.size?`找到 ${m.size} 人的名字，例如：${[...m].slice(0,3).map(([i,n])=>esc(P.get(i).u+' → '+n)).join('、')}`:'沒有對到名單裡的帳號，請確認複製的是粉絲或追蹤中清單'};
+const pickRows=()=>{const q=S.pq.trim().toLowerCase(),x=new Set(picks(S.day));return[...P.values()].filter(p=>!x.has(p.id)&&stage(p.id)!=='stop'&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${esc(p.g||p.src)}</span>${btn('take','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">找不到符合的人</p>'};
 
 let dirty=false,down=false,lastToday=today();
 const typing=()=>{const e=document.activeElement;return e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!/checkbox|file/.test(e.type)&&e.isConnected};
@@ -310,6 +325,7 @@ const ACT={
   unscr(b){edit(b.dataset.id,a=>{delete a.scr[S.week];a.stage='pool';delete a.until})},
   seg(b){S.seg=b.dataset.s},stage(b){setStage(b.dataset.id,b.dataset.k)},
   step(b){edit(b.dataset.id,a=>{a.steps={...a.steps};a.steps[b.dataset.k]?delete a.steps[b.dataset.k]:a.steps[b.dataset.k]=today()})},
+  names(){const m=matchNames(S.names);if(!m.size){toast('還沒有找到可以補的名字');return false}m.forEach((n,i)=>base(i,{n}));S.names='';S.sheet=null;const k=noName().length;toast(`已補上 ${m.size} 人的名字，${k?'還有 '+k+' 人沒有名字':'全部完成'}`,()=>m.forEach((n,i)=>base(i,{n:P.get(i).u})))},
   info(b){S.iid=b.dataset.id;S.sheet='info'},
   order(b){S.oid=b.dataset.id;S.sheet='order'},
   mile(b){edit(b.dataset.id,a=>{const o=a.orders.find(o=>o.id===b.dataset.o),m=b.dataset.m;o.f=o.f||{};o.f[m]?delete o.f[m]:o.f[m]=today()})}
@@ -327,6 +343,7 @@ addEventListener('input',e=>{const x=e.target,f=x.dataset?.f,v=x.value,D=x.datas
   if(f==='q'||f==='fg'||f==='fl'||f==='fs'){S[f]=v;S.show=80;$('rows').innerHTML=rows()}
   else if(f==='pq'){S.pq=v;$('pr').innerHTML=pickRows()}
   else if(f==='paste'||f==='pg')S[f]=v;
+  else if(f==='names'){S.names=v;$('nr').innerHTML=namesMsg()}
   else if(f==='one')S.one[D.k]=v;
   else if(f==='log')editLog(D.id,D.d,l=>l.n=v),dirty=true;
   else if(f==='act')edit(D.id,a=>a[D.k]=v),dirty=true;
