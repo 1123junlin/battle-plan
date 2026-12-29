@@ -74,7 +74,7 @@ dialog hr{border:0;border-top:1.5px solid var(--line);margin:4px 0;width:100%}
 .tbox th:first-child,.tbox td:first-child{position:sticky;left:0;z-index:1;width:112px;min-width:112px;max-width:112px}.tbox th:first-child{z-index:3}
 .tbox td .name{font-size:16px;font-weight:700;padding:10px;width:100%;line-height:1.35}
 .tbox input:not([type=checkbox]),.tbox textarea{border:0;border-radius:0;background:none;min-height:46px;padding:10px;font-size:16px;field-sizing:content;width:100%;resize:none;line-height:1.45}
-.tbox :focus{background:var(--soft);outline-offset:-3px}.tbox td.c{text-align:center;padding:11px}.tbox td.o{padding:11px 10px;white-space:nowrap}
+.tbox :focus{background:var(--soft);outline-offset:-3px}.tbox select{border:0;border-radius:0;background:none;min-height:46px;padding:8px;font-size:16px}.tbox input.auto::placeholder{color:var(--ink);opacity:.62}.tbox input.mine{font-weight:700;color:var(--act)}.tbox tr.q td{background:var(--soft);font-weight:700}.tbox td.o1{padding:11px 10px;white-space:nowrap}.tbox td.c{text-align:center;padding:11px}.tbox td.o{padding:11px 10px;white-space:nowrap}
 .orgbox{overflow:auto;border:1.5px solid var(--line);border-radius:14px;padding:16px 10px;max-height:72vh}
 .org{width:max-content;min-width:100%;margin:auto;text-align:center}
 .org ul{display:flex;justify-content:center;list-style:none;margin:0;padding:20px 0 0;position:relative}
@@ -110,11 +110,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
 const add=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
-const today=()=>key(new Date()),wk=k=>add(k,-((parse(k).getDay()+1)%7)),md=k=>k?(+k.slice(5,7))+'/'+(+k.slice(8)):'';
+const today=()=>key(new Date()),wk=k=>add(k,-((parse(k).getDay()+1)%7)),md=k=>k?(Math.abs(parse(k)-Date.now())>300*864e5?k.slice(0,4)+'/':'')+(+k.slice(5,7))+'/'+(+k.slice(8)):'';
 const DOW='日一二三四五六',uidOf=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const TYPES=[['msg','訊息互動'],['meet','見面互動'],['care','保養／ABC'],['bv','分享 BV／iBV']];
 const SIG=[['reply','有回，聊得起來'],['see','願意見面或吃飯'],['prod','對產品有興趣'],['job','對工作或收入不滿意'],['none','沒回應']];
-const STAGE={pool:'互動中',biz:'談制度',sale:'轉銷售',partner:'已成為夥伴',hold:'先放著',stop:'不再聯絡'};
+const STAGE={pool:'互動中',biz:'談制度',sale:'轉銷售',partner:'已成為夥伴',hold:'先放著',stop:'不再聯絡',self:'自己'};
 const LV={高:'高：很熟，可直接約',中:'中：有交情，先暖身',低:'低：不熟，慢慢來'};
 const STEPS=[['inv','已邀約談制度',''],['abc','完成 ABC','上線 A＋我 B＋朋友 C 一起談'],['s1','確認課程','UBP → 地研 → B5'],['s2','約團隊活動','聚會／UFO'],['s3','約見面／保養','拿書＋解決 QA'],['s4','約填寫','居家購物清單']];
 const INFO=[['bd','生日','例如 5/20 或 1990/5/20'],['home','戶籍地','縣市或地址'],['_loc','居住地','縣市或地址'],['tel','電話',''],['line','LINE 名稱或 ID',''],['mail','Email','']];
@@ -122,7 +122,7 @@ const FORM=[['fam','F 家庭','婚姻、小孩、家人狀況'],['job','O 職業
 const infoN=p=>[...INFO,...FORM].filter(([k])=>k==='_loc'?p.loc:A(p.id)[k]).length;
 const infoF=p=>{const a=A(p.id),D=`data-id="${esc(p.id)}"`;return`<div class="two">${INFO.map(([k,l,h])=>`<label>${l}<input id="i-${k}" ${k==='_loc'?'data-f="base" data-k="loc"':`data-f="act" data-k="${k}"`} ${D} ${k==='tel'?'type="tel"':k==='mail'?'type="email"':''} value="${esc(k==='_loc'?p.loc:a[k])}" placeholder="${h}"></label>`).join('')}</div><label>狀況<textarea id="i-cond" rows="2" data-f="act" data-k="cond" ${D}>${esc(a.cond)}</textarea></label><h3>FORMHD</h3>${FORM.map(([k,l,h])=>`<label>${l}<textarea id="i-${k}" rows="2" data-f="act" data-k="${k}" ${D} placeholder="${h}">${esc(a[k])}</textarea></label>`).join('')}<label>備註<textarea id="i-memo" rows="2" data-f="act" data-k="memo" ${D}>${esc(a.memo)}</textarea></label>`};
 const MS=[1,3,7,14,21],CH=150;
-const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',one:{},names:'',tb:'meet',tq:'',ord:null,tx:0,ty:0,mv:null,slot:null,sq:'',fold:new Set(),zm:1,ox:null,oy:0,pickFor:null,pq:''};
+const S={tab:'today',day:today(),seg:'biz',open:null,sheet:null,q:'',fg:'',fl:'',fs:'',show:80,sel:null,week:null,imp:null,mutual:true,paste:'',pg:'',one:{},names:'',tb:'meet',tg:'c',yr:0,tq:'',ord:null,tx:0,ty:0,mv:null,slot:null,sq:'',fold:new Set(),zm:1,ox:null,oy:0,pickFor:null,pq:''};
 let roster={},acts={},days={},root=null,ready=false,P=new Map(),dead='';
 
 /* ---------- 儲存 ---------- */
@@ -174,6 +174,7 @@ function remove(ids){const s=new Set(ids),hit=new Set();for(const i of s){const 
 const fix=s=>{s=String(s||'');if(/^[\x00-\xff]*$/.test(s)&&/[\x80-\xff]/.test(s))try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch{}return s};
 const igUser=x=>{const l=x?.string_list_data?.[0]||{};return fix(l.value||x?.title||(l.href||'').split('/').filter(Boolean).pop()||'')};
 function readJson(name,j,o){
+  if(j?.app==='daily3-merge'){o.merge=j;return}
   if(j?.app==='daily3'){o.backup=j;return}
   const fb=j?.friends_v2||j?.friends;if(Array.isArray(fb)){fb.forEach(x=>o.fb.push(fix(x.name)));return}
   const ing=j?.relationships_following;if(Array.isArray(ing)){ing.forEach(x=>o.ing.push(igUser(x)));return}
@@ -213,7 +214,7 @@ const logBox=(id,d)=>{const l=logOf(id,d)||{},D=`data-id="${esc(id)}" data-d="${
 <textarea id="n-${esc(id)}-${d}" data-f="log" ${D} rows="2" aria-label="這次聊了什麼" placeholder="這次聊了什麼">${esc(l.n)}</textarea>`};
 
 function dueList(){const t=today(),r=[];for(const[id,a]of Object.entries(acts)){const p=P.get(id);if(!p||a.stage==='stop')continue;
-  for(const o of a.orders||[]){const m=MS.filter(x=>add(o.d,x)<=t).pop();if(m&&!o.f?.[m])r.push({id,p,o,m,d:add(o.d,m)})}
+  for(const o of a.orders||[]){if(o.old)continue;const m=MS.filter(x=>add(o.d,x)<=t).pop();if(m&&!o.f?.[m])r.push({id,p,o,m,d:add(o.d,m)})}
   if(a.appt&&a.appt>=t&&a.appt<=add(t,3))r.push({id,p,ap:a.appt,d:a.appt})}return r.sort((a,b)=>a.d<b.d?-1:1)}
 
 const guide=`<div class="two"><div class="stack"><h3>Facebook 好友</h3><ol><li>開啟 Facebook 的「帳號管理中心」</li><li>選「你的資訊和權限」，再選匯出或下載你的資訊</li><li>只勾選<b>朋友</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div><div class="stack"><h3>Instagram 好友</h3><ol><li>同樣從「帳號管理中心」進入，帳號選 IG</li><li>只勾選<b>粉絲和追蹤中</b></li><li>格式選 <b>JSON</b>，日期選<b>所有時間</b></li></ol></div></div><p>Meta 準備好後會通知你下載 ZIP，不用解壓縮，直接選進來。選單名稱可能略有不同。</p>`;
@@ -243,7 +244,7 @@ function vWeek(){
   return h}
 
 const steps=id=>`<div class="steps">${STEPS.map(([k,t,s])=>{const v=A(id).steps?.[k];return btn('step',`<span>${t}${s?`<br><span style="font-size:15px;font-weight:400">${s}</span>`:''}</span><span>${v?md(v)+' 完成':''}</span>`,'',`data-id="${esc(id)}" data-k="${k}" aria-pressed="${!!v}"`)}).join('')}</div>`;
-const orders=id=>(A(id).orders||[]).map(o=>`<div class="stack" style="gap:8px"><div class="row sp"><b>${esc(o.p||'未填產品')}</b><span class="mut">${md(o.d)} 購買${o.bv?'　BV '+esc(o.bv):''}${o.ibv?'　iBV '+esc(o.ibv):''}${o.diff?'　價差 '+esc(o.diff):''}</span></div><div class="miles">${MS.map(m=>{const v=o.f?.[m],dd=add(o.d,m);return btn('mile',`${m} 天<small>${v?'完成':md(dd)}</small>`,!v&&dd<=today()?'due':'',`data-id="${esc(id)}" data-o="${esc(o.id)}" data-m="${m}" aria-pressed="${!!v}"`)}).join('')}</div></div>`).join('');
+const orders=id=>(A(id).orders||[]).map(o=>`<div class="stack" style="gap:8px"><div class="row sp"><b>${esc(o.p||'未填產品')}</b><span class="mut">${md(o.d)} 購買${o.bv?'　BV '+esc(o.bv):''}${o.ibv?'　iBV '+esc(o.ibv):''}${o.diff?'　價差 '+esc(o.diff):''}</span></div><div class="miles">${MS.map(m=>{const v=o.f?.[m],dd=add(o.d,m);return btn('mile',`${m} 天<small>${v?'完成':o.old?(o.fn?.[m]?'有紀錄':'—'):md(dd)}</small>`,!v&&!o.old&&dd<=today()?'due':'',`data-id="${esc(id)}" data-o="${esc(o.id)}" data-m="${m}" aria-pressed="${!!v}"`)}).join('')}</div></div>`).join('');
 function vFollow(){
   const ids=Object.keys(acts).filter(i=>P.has(i)),biz=ids.filter(i=>stage(i)==='biz'),sale=ids.filter(i=>stage(i)==='sale'||(A(i).orders?.length&&stage(i)!=='stop'));
   let h=`<div class="row">${btn('seg','談制度 '+biz.length,'',`data-s="biz" aria-pressed="${S.seg==='biz'}"`)}${btn('seg','轉銷售 '+sale.length,'',`data-s="sale" aria-pressed="${S.seg==='sale'}"`)}</div>`;
@@ -266,57 +267,92 @@ const gl=()=>`<datalist id="gl">${groups().map(g=>`<option value="${esc(g)}">`).
 
 /* ---------- 表格：欄位照使用者原本的試算表 ---------- */
 const num=v=>parseFloat(String(v??'').replace(/,/g,''))||0,fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+const FU=['延續互動','吃飯','居家清單','ABC'],LVO=[['高','高'],['中','中'],['低','低']];
 const TB={
-  meet:{t:'互動見面',cols:[['upd','更新時間','ro',110],['loc','居住地','base',130],['g','族群','base',130],['cond','狀況','txt',240],['fam','F 家庭','txt',160],['job','O 工作','txt',160],['rec','R 休閒','txt',160],['money','M 金錢觀','txt',160],['health','H 健康','txt',160],['dream','D 夢想','txt',160],['memo','備註','txt',200],['list','購物清單','chk',90]]},
-  abc:{t:'ABC 跟進',f:'abc',cols:[['d','ABC 日期','date',150],['q','異議問題','txt',240],['n','紀錄','txt',280],['p','後續跟進方案','txt',220],['back','回收','txt',130],['try','試用品','txt',150],['grow','我的成長','txt',260]]},
-  cust:{t:'顧客跟進',f:'orders',cols:[['p','獨家商品','txt',190],['rp','零售價','num',90],['cp','成本價','num',90],['diff','價差','num',80],['bv','BV','num',80],['ibv','iBV','num',80],['d','交貨日期','date',150],['st','開始使用狀況','txt',220],...MS.map(m=>['m'+m,'DAY '+m,'txt',180]),['re','回購','txt',130]]},
-  group:{t:'團購',f:'gb',cols:[['d','團購時間','date',150],['p','團購商品','txt',160],['qty','數量','num',75],['ok','V','chk',60],['n','備註','txt',240]]},
-  trial:{t:'試用品成本',f:'tr',cols:[['p','項目','txt',150],['tot','總價','num',90],['parts','份數','num',75],['unit','單價','calc',85],['qty','試用量','num',80],['cost','試用成本','calc',95],['d','日期','date',150],['used','使用日期','txt',120],['n','備註','txt',220]]}};
+  meet:{g:'c',t:'互動見面',cols:[['upd','更新時間','ro',120],['loc','居住地','base',130],['g','族群','base',130],['lv','邀約等級','bsel',105,LVO],['cond','狀況','txt',240],['fam','F 家庭','txt',160],['job','O 工作','txt',160],['rec','R 休閒','txt',160],['money','M 金錢觀','txt',160],['health','H 健康','txt',160],['dream','D 夢想','txt',160],['sat','現況滿意度','txt',140],['memo','備註','txt',200],['s4','購物清單','step',90]]},
+  abc:{g:'c',t:'ABC 跟進',f:'abc',cols:[['d','ABC 日期','date',150],['up','上線（A）','txt',110],['q','異議問題','txt',240],['n','紀錄','txt',280],['p','後續跟進方案','txt',220],['s1','①課程','step',80],['s2','②團隊活動','step',100],['s3','③見面保養','step',100],['s4','④購物清單','step',100],['back','回收','txt',130],['try','試用品','txt',150],['grow','我的成長','txt',260]]},
+  cust:{g:'c',t:'顧客跟進',f:'orders',cols:[['p','獨家商品','txt',190],['rp','零售價','num',90],['cp','成本價','num',90],['diff','價差','num',80],['bv','BV','num',80],['ibv','iBV','num',80],['d','交貨日期','date',150],['st','開始使用狀況','txt',220],...MS.map(m=>['m'+m,'DAY '+m,'txt',180]),['re','回購','txt',130]]},
+  group:{g:'c',t:'團購',f:'gb',cols:[['d','團購時間','date',150],['p','團購商品','txt',160],['qty','數量','num',75],['ok','交貨','chk',70],['n','備註','txt',220],['fu','後續','sel',120,FU.map(x=>[x,x])],['rp','零售價','num',90],['cp','成本價','num',90],['gd','價差','calc',80],['bv','BV','num',75],['ibv','iBV','num',75]]},
+  trial:{g:'c',t:'試用品',f:'tr',cols:[['p','項目','txt',150],['tot','總價','num',90],['parts','份數','num',75],['unit','單價','calc',85],['qty','試用量','num',80],['cost','試用成本','calc',95],['d','日期','date',150],['used','使用日期','txt',120],['n','備註','txt',220]]},
+  reg:{g:'c',t:'穩定顧客',f:'reg',cols:[['kind','類型','sel',90,[['BV','BV'],['iBV','iBV']]],['p','購買商品','txt',200],['v','點數','num',80],['cp','成本價','num',90],['cyc','回購頻率','txt',140]]},
+  use:{g:'m',t:'自用品',own:'use',cols:[['p','品項','txt',150],['cat','分類','sel',125,['營養保健','化妝品','肌膚保養','居家清潔','其他'].map(x=>[x,x])],['bv','BV','num',70],['cp','成本價','num',85],['rp','零售價','num',85],['d','開始','date',150],['e','完畢','date',150],['mon','用了幾個月','calc',110],['n','備註','txt',160]]},
+  ibv:{g:'m',t:'IBV 追蹤',own:'ibv',cols:[['p','商品','txt',150],['d','日期','date',150],['kind','類型','sel',110,['自用','合購','送禮','公用','行銷','轉移消費'].map(x=>[x,x])],['who','購買人','txt',110],['shop','夥伴商店','txt',150],['rp','價格','num',85],['tag','ShopCom 標價','num',120],['cp','優惠價','num',85],['re','轉賣價','num',85],['v','獲得 iBV','num',90],['ok','入帳','chk',70],['arr','到貨日期','date',150],['got','取貨日期','date',150],['n','使用情況','txt',240]]},
+  diff:{g:'m',t:'其他價差',own:'diff',cols:[['n','說明','txt',150],['d','日期','date',150],['v','金額','num',100]]},
+  perf:{g:'m',t:'業績'}};
+const isSub=k=>k[0]==='m'&&MS.includes(+k.slice(1));
+/* 一列資料放在哪裡：客戶的在個人紀錄，自己的在 own-表名-年份 */
+const rowEdit=(t,id,rid,fn)=>{if(TB[t].own){const v=days[id]=structuredClone(days[id]);const o=v.r.find(o=>o.id===rid);if(o)fn(o,v);save('days',id)}else edit(id,a=>{const o=(a[TB[t].f]||[]).find(o=>o.id===rid);if(o)fn(o,a)})};
 const FILL=['cond','fam','job','rec','money','health','dream','memo'];
 const inMeet=i=>{const a=A(i);return a.show||a.upd||(a.logs||[]).some(did)||FILL.some(k=>a[k])};
-const rowsOf=t=>{const f=TB[t].f,o=[];for(const i of Object.keys(acts)){if(!P.has(i))continue;if(!f){if(inMeet(i))o.push({k:i,i,x:A(i),d:A(i).upd||last(i)})}else for(const x of A(i)[f]||[])o.push({k:i+'/'+x.id,i,x,d:x.d||''})}return o};
-const cellV=(t,o,k)=>{const x=o.x;if(k==='upd')return md(x.upd||last(o.i));if(k==='list')return !!x.steps?.s4;if(k[0]==='m'&&MS.includes(+k.slice(1)))return x.fn?.[k.slice(1)]||'';if(k==='unit')return num(x.parts)?fmt(num(x.tot)/num(x.parts)):'';if(k==='cost')return num(x.parts)&&num(x.qty)?fmt(num(x.tot)/num(x.parts)*num(x.qty)):'';return x[k]??''};
+const rowsOf=t=>{const{f,own}=TB[t],o=[];
+  if(own){for(const k of Object.keys(days))if(k.startsWith('own-'+own+'-'))for(const x of days[k].r||[])o.push({k:k+'/'+x.id,i:k,x,d:x.d||''});return o}
+  for(const i of Object.keys(acts)){if(!P.has(i))continue;if(!f){if(inMeet(i))o.push({k:i,i,x:A(i),d:A(i).upd||last(i)})}else for(const x of A(i)[f]||[])o.push({k:i+'/'+x.id,i,x,d:x.d||''})}return o};
+const cellV=(t,o,k,ty)=>{const x=o.x;if(ty==='step')return !!A(o.i).steps?.[k];if(k==='upd')return md(x.upd||last(o.i));if(isSub(k)&&t==='cust')return x.fn?.[k.slice(1)]||'';
+  if(k==='unit')return num(x.parts)?fmt(num(x.tot)/num(x.parts)):'';if(k==='cost')return num(x.parts)&&num(x.qty)?fmt(num(x.tot)/num(x.parts)*num(x.qty)):'';
+  if(k==='gd')return x.rp&&x.cp?fmt((num(x.rp)-num(x.cp))*(num(x.qty)||1)):'';if(k==='mon')return x.d&&x.e&&x.e>x.d?fmt(Math.round((parse(x.e)-parse(x.d))/864e5/30.4*10)/10):'';return x[k]??''};
+/* 業績：由各表加總，自己填的優先 */
+const PF=[['bv','BV'],['ibv','iBV'],['use','自用量'],['ret','零售量'],['diff','價差'],['abc','ABC 場數'],['rec','招募人數']];
+function perf(y){
+  const m=Array.from({length:12},()=>({bv:0,ibv:0,use:0,ret:0,diff:0,abc:0,rec:0})),at=d=>d&&d.startsWith(y+'-')?m[+d.slice(5,7)-1]:null;let c;
+  for(const i of Object.keys(acts)){if(!P.has(i))continue;const a=acts[i],me=a.stage==='self';
+    for(const o of a.orders||[])if(c=at(o.d)){c.bv+=num(o.bv);c.ibv+=num(o.ibv);c.diff+=num(o.diff);c[me?'use':'ret']+=num(o.bv)}
+    for(const o of a.gb||[])if(c=at(o.d)){c.bv+=num(o.bv);c.ibv+=num(o.ibv);c.diff+=num(cellV('group',{x:o},'gd'));c[me?'use':'ret']+=num(o.bv)}
+    for(const o of a.abc||[])if(c=at(o.d))c.abc++;if(c=at(a.pd))c.rec++}
+  for(const o of rowsOf('ibv'))if(c=at(o.x.d))c.ibv+=num(o.x.v);
+  for(const o of rowsOf('diff'))if(c=at(o.x.d))c.diff+=num(o.x.v);
+  const v=days['own-perf-'+y]?.v||{},get=(k,auto)=>v[k]!==undefined&&v[k]!==''?num(v[k]):auto,R=[];
+  for(let q=0;q<4;q++){const ms=[0,1,2].map(j=>{const n=q*3+j;return{id:'m'+(n+1),t:(n+1)+' 月',a:m[n],v:Object.fromEntries(PF.map(([k])=>[k,get('m'+(n+1)+'-'+k,m[n][k])]))}});R.push(...ms);
+    const a=Object.fromEntries(PF.map(([k])=>[k,ms.reduce((s,x)=>s+x.v[k],0)]));R.push({id:'q'+(q+1),t:'第'+'一二三四'[q]+'季',q:1,a,v:Object.fromEntries(PF.map(([k])=>[k,get('q'+(q+1)+'-'+k,a[k])]))})}
+  return{R,v,sum:Object.fromEntries(PF.map(([k])=>[k,R.filter(x=>x.q).reduce((s,x)=>s+x.v[k],0)]))}}
+const vPerf=()=>{const y=S.yr||=+today().slice(0,4),{R,v,sum}=perf(y);return`<div class="row sp"><h2>${y} 年業績</h2><div class="row">${btn('yr','前一年','','data-n="-1"')}${btn('yr','後一年','',`data-n="1" ${y>=+today().slice(0,4)+1?'disabled':''}`)}</div></div>
+<div class="tbox" id="tbox"><table><thead><tr><th>期間</th>${PF.map(c=>`<th style="min-width:96px">${c[1]}</th>`).join('')}</tr></thead><tbody>${R.map(o=>`<tr class="${o.q?'q':''}"><td class="o1">${o.t}</td>${PF.map(([k,l])=>{const id=o.id+'-'+k,own=v[id]??'';return`<td><input inputmode="decimal" id="p-${y}-${id}" data-f="perf" data-k="${id}" aria-label="${o.t} ${l}" class="${own===''?'auto':'mine'}" placeholder="${o.a[k]?fmt(o.a[k]):''}" value="${esc(own)}"></td>`}).join('')}</tr>`).join('')}<tr class="q"><td class="o1">全年</td>${PF.map(([k])=>`<td class="o" id="ps-${k}">${fmt(sum[k])}</td>`).join('')}</tr></tbody></table></div>
+<p class="mut">一般的數字是從顧客跟進、團購、IBV 追蹤、ABC 和其他價差自動加總，自用量和零售量以 BV 計。數字不對可以直接改，藍色粗體就是你自己填的，會優先採用；清空就恢復自動。</p>`};
 function tFoot(L){
   const sum=(k,c=()=>true)=>L.filter(o=>c(o)).reduce((n,o)=>n+num(cellV(S.tb,o,k)),0),mon=today().slice(0,7),inM=o=>o.x.d?.startsWith(mon);
-  return {meet:`${L.length} 人`,abc:`${L.length} 場，本月 ${L.filter(inM).length} 場`,cust:`${L.length} 筆，本月 BV ${fmt(sum('bv',inM))}、價差 ${fmt(sum('diff',inM))}`,group:`${L.length} 筆，總數量 ${fmt(sum('qty'))}`,trial:`${L.length} 筆，試用成本合計 ${fmt(sum('cost'))}`}[S.tb];}
+  return {meet:`${L.length} 人`,abc:`${L.length} 場，本月 ${L.filter(inM).length} 場`,cust:`${L.length} 筆，本月 BV ${fmt(sum('bv',inM))}、價差 ${fmt(sum('diff',inM))}`,group:`${L.length} 筆，總數量 ${fmt(sum('qty'))}`,trial:`${L.length} 筆，試用成本合計 ${fmt(sum('cost'))}`,reg:`${L.length} 項，BV 合計 ${fmt(sum('v',o=>o.x.kind!=='iBV'))}、iBV 合計 ${fmt(sum('v',o=>o.x.kind==='iBV'))}`,use:`${L.length} 項，BV 合計 ${fmt(sum('bv'))}`,ibv:`${L.length} 筆，iBV 合計 ${fmt(sum('v'))}，本月 ${fmt(sum('v',inM))}`,diff:`${L.length} 筆，合計 ${fmt(sum('v'))}，本月 ${fmt(sum('v',inM))}`}[S.tb];}
+const tabs=()=>`<div class="row">${btn('tg','客戶','',`data-k="c" aria-pressed="${S.tg==='c'}"`)}${btn('tg','我的業績與消費','',`data-k="m" aria-pressed="${S.tg==='m'}"`)}</div><div class="chips" role="group" aria-label="選擇表格">${Object.entries(TB).filter(([,x])=>x.g===S.tg).map(([k,x])=>btn('tb',x.t,'',`data-k="${k}" aria-pressed="${S.tb===k}"`)).join('')}</div>`;
 function vTable(){
+  if(S.tb==='perf')return tabs()+vPerf();
   const T=TB[S.tb],all=rowsOf(S.tb),by=new Map(all.map(o=>[o.k,o]));
   S.ord??=[...all].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).map(o=>o.k);
   for(const o of all)if(!S.ord.includes(o.k))S.ord.unshift(o.k);
-  const q=S.tq.trim().toLowerCase(),L=S.ord.map(k=>by.get(k)).filter(o=>o&&(!q||(P.get(o.i).n+' '+P.get(o.i).u+' '+(P.get(o.i).g||'')+' '+(o.x.p||'')).toLowerCase().includes(q)));
+  const q=S.tq.trim().toLowerCase(),L=S.ord.map(k=>by.get(k)).filter(o=>o&&(!q||(T.own?[o.x.p,o.x.n,o.x.shop,o.x.who,o.x.cat].join(' '):P.get(o.i).n+' '+P.get(o.i).u+' '+(P.get(o.i).g||'')+' '+(o.x.p||'')).toLowerCase().includes(q)));
   const foot=tFoot(L);S.L=L.map(o=>o.k);
-  const cell=(o,[k,l,ty])=>{const p=P.get(o.i),v=ty==='base'?p[k]:cellV(S.tb,o,k),D=`id="c-${S.tb}-${esc(o.k.replace('/','-'))}-${k}" data-f="cell" data-t="${ty}" data-id="${esc(o.i)}" data-r="${esc(o.x.id||'')}" data-k="${k}" aria-label="${esc(p.n)} ${l}"`;
-    if(ty==='ro'||ty==='calc')return`<td class="o" id="c-${S.tb}-${esc(o.k.replace('/','-'))}-${k}">${esc(v)}</td>`;
-    if(ty==='chk')return`<td class="c"><input type="checkbox" ${D} ${v?'checked':''}></td>`;
+  const cell=(o,[k,l,ty,,ops])=>{const p=P.get(o.i),isB=ty==='base'||ty==='bsel',v=isB?p[k]:cellV(S.tb,o,k,ty),cid=`c-${S.tb}-${esc(o.k.replace('/','-'))}-${k}`,D=`id="${cid}" data-f="cell" data-t="${ty}" data-id="${esc(o.i)}" data-r="${esc(T.f||T.own?o.x.id:'')}" data-k="${k}" aria-label="${esc(p?p.n:o.x.p||'')} ${l}"`;
+    if(ty==='ro'||ty==='calc')return`<td class="o" id="${cid}">${esc(v)}</td>`;
+    if(ty==='chk'||ty==='step')return`<td class="c"><input type="checkbox" ${D} ${v?'checked':''}></td>`;
+    if(ty==='sel'||ty==='bsel')return`<td><select ${D}><option value=""></option>${ops.map(([a,b])=>opt(a,b,v)).join('')}</select></td>`;
     if(ty==='date')return`<td><input type="date" ${D} value="${esc(v)}"></td>`;
     if(ty==='num')return`<td><input inputmode="decimal" ${D} value="${esc(v)}"></td>`;
-    const ph=k[0]==='m'&&o.x.d&&MS.includes(+k.slice(1))?md(add(o.x.d,+k.slice(1))):'';
+    const ph=S.tb==='cust'&&isSub(k)&&o.x.d&&!o.x.old?md(add(o.x.d,+k.slice(1))):'';
     return`<td><textarea rows="1" ${D} placeholder="${ph}">${esc(v)}</textarea></td>`};
-  return`<div class="chips" role="group" aria-label="選擇表格">${Object.entries(TB).map(([k,x])=>btn('tb',x.t,'',`data-k="${k}" aria-pressed="${S.tb===k}"`)).join('')}</div>
-<div class="row"><input id="tq" type="search" data-f="tq" style="flex:1 1 150px" value="${esc(S.tq)}" placeholder="搜尋" aria-label="搜尋表格">${btn('row','新增一列','p')}</div>
-${L.length?`<div class="tbox" id="tbox"><table><thead><tr><th>姓名</th>${T.cols.map(c=>`<th style="min-width:${c[3]}px">${c[1]}</th>`).join('')}${T.f?'<th>刪除</th>':''}</tr></thead><tbody>${L.slice(0,120).map(o=>`<tr><td>${btn('open',esc(P.get(o.i).n),'name',`data-id="${esc(o.i)}"`)}</td>${T.cols.map(c=>cell(o,c)).join('')}${T.f?`<td>${btn('rowdel','刪除','t d',`data-id="${esc(o.i)}" data-r="${esc(o.x.id)}"`)}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="mut"><span id="tfoot">${foot}</span>。左右滑動看其他欄位，點格子直接填，會自動儲存。</p>`:`<section class="empty"><p>${q?'沒有符合的資料。':'這張表還沒有資料。按「新增一列」，選一個人就能開始填。'}</p></section>`}`}
+  return tabs()+`<div class="row"><input id="tq" type="search" data-f="tq" style="flex:1 1 150px" value="${esc(S.tq)}" placeholder="搜尋" aria-label="搜尋表格">${btn('row','新增一列','p')}</div>
+${L.length?`<div class="tbox" id="tbox"><table><thead><tr>${T.own?'':'<th>姓名</th>'}${T.cols.map(c=>`<th style="min-width:${c[3]}px">${c[1]}</th>`).join('')}${T.f||T.own?'<th>刪除</th>':''}</tr></thead><tbody>${L.slice(0,120).map(o=>`<tr>${T.own?'':`<td>${btn('open',esc(P.get(o.i).n),'name',`data-id="${esc(o.i)}"`)}</td>`}${T.cols.map(c=>cell(o,c)).join('')}${T.f||T.own?`<td>${btn('rowdel','刪除','t d',`data-id="${esc(o.i)}" data-r="${esc(o.x.id)}"`)}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="mut"><span id="tfoot">${foot}</span>。左右滑動看其他欄位，點格子直接填，會自動儲存。</p>`:`<section class="empty"><p>${q?'沒有符合的資料。':'這張表還沒有資料。按「新增一列」就能開始填。'}</p></section>`}`}
+function addOwn(){const k='own-'+TB[S.tb].own+'-'+today().slice(0,4);days[k]=structuredClone(days[k]||{r:[]});days[k].r.push({id:uidOf(),d:today(),...(S.tb==='ibv'?{kind:'自用'}:{})});save('days',k);S.tq='';S.keep=0;toast('已新增一列，在最上面')}
 function addRow(id){
   const t=S.tb,f=TB[t].f,d=today();
   edit(id,a=>{if(!f){a.show=1;a.upd??=d;return}
-    a[f]=[...(a[f]||[]),t==='cust'?{id:uidOf(),p:'',d,f:{}}:{id:uidOf(),d}];
+    a[f]=[...(a[f]||[]),t==='cust'?{id:uidOf(),p:'',d,f:{}}:t==='reg'?{id:uidOf(),kind:'BV'}:{id:uidOf(),d}];
     if(t==='abc'){a.steps={...a.steps};a.steps.abc??=d}
     if(t==='cust'&&['pool','hold',undefined].includes(a.stage)){a.stage='sale';delete a.until}});
   S.sheet=null;S.tq='';S.keep=0;toast(`已新增 ${P.get(id).n}`)}
 function setCell(x){
-  const{t,id,r:rid,k}=x.dataset,v=t==='chk'?x.checked:x.value;
-  if(t==='date'&&!v)return;
-  if(t==='base'){base(id,{[k]:v.trim()});edit(id,a=>a.upd=today());return}
-  edit(id,a=>{
-    if(S.tb==='meet'){a.upd=today();if(k==='list'){a.steps={...a.steps};v?a.steps.s4=today():delete a.steps.s4}else a[k]=v;return}
-    const o=(a[TB[S.tb].f]||[]).find(o=>o.id===rid);if(!o)return;
-    if(k[0]==='m'&&MS.includes(+k.slice(1))){const m=k.slice(1);o.fn={...o.fn,[m]:v};o.f=o.f||{};if(v&&!o.f[m])o.f[m]=today();return}
-    if(S.tb==='cust'&&(k==='rp'||k==='cp')){const auto=()=>o.rp&&o.cp?String(num(o.rp)-num(o.cp)):'',was=auto();const free=!o.diff||o.diff===was;o[k]=v;if(free)o.diff=auto();return}
+  const{t,id,r:rid,k}=x.dataset,T=S.tb,v=t==='chk'||t==='step'?x.checked:x.value;
+  if(t==='date'&&!v&&!TB[T].own)return;
+  if(t==='base'||t==='bsel'){base(id,{[k]:v.trim()});edit(id,a=>a.upd=today());return}
+  if(t==='step'){edit(id,a=>{a.steps={...a.steps};v?a.steps[k]=today():delete a.steps[k];if(T==='meet')a.upd=today()});return}
+  if(T==='meet'){edit(id,a=>{a.upd=today();a[k]=v});return}
+  rowEdit(T,id,rid,o=>{
+    if(T==='cust'&&isSub(k)){const m=k.slice(1);o.fn={...o.fn,[m]:v};o.f=o.f||{};if(v&&!o.f[m]&&!o.old)o.f[m]=today();return}
+    if(T==='cust'&&(k==='rp'||k==='cp')){const auto=()=>o.rp&&o.cp?String(num(o.rp)-num(o.cp)):'',was=auto();const free=!o.diff||o.diff===was;o[k]=v;if(free)o.diff=auto();return}
     o[k]=v})}
 /* 填格子時，算出來的欄位和合計馬上更新，不重畫整張表 */
 function tLive(x){
   const by=new Map(rowsOf(S.tb).map(o=>[o.k,o])),{id,r:rid}=x.dataset,o=by.get(rid?id+'/'+rid:id);if(!o)return;
-  for(const[k,,ty]of TB[S.tb].cols){const e=$('c-'+S.tb+'-'+o.k.replace('/','-')+'-'+k);if(!e||e===x)continue;const v=cellV(S.tb,o,k);if(ty==='ro'||ty==='calc')e.textContent=v;else if(k==='diff')e.value=v}
+  for(const[k,,ty]of TB[S.tb].cols){const e=$('c-'+S.tb+'-'+o.k.replace('/','-')+'-'+k);if(!e||e===x)continue;const v=cellV(S.tb,o,k,ty);if(ty==='ro'||ty==='calc')e.textContent=v;else if(k==='diff'&&S.tb==='cust')e.value=v}
   const t=$('tfoot');if(t)t.textContent=tFoot((S.L||[]).map(k=>by.get(k)).filter(Boolean))}
+function setPerf(x){const y=S.yr,k='own-perf-'+y;days[k]=structuredClone(days[k]||{v:{}});x.value.trim()===''?delete days[k].v[x.dataset.k]:days[k].v[x.dataset.k]=x.value.trim();save('days',k);x.className=x.value.trim()?'mine':'auto';
+  const{R,sum}=perf(y);for(const o of R)if(o.q)for(const[c]of PF){const e=$('p-'+y+'-'+o.id+'-'+c);if(e)e.placeholder=o.a[c]?fmt(o.a[c]):''}for(const[c]of PF)$('ps-'+c).textContent=fmt(sum[c])}
 const rowPick=()=>{const q=S.sq.trim().toLowerCase();return[...P.values()].filter(p=>stage(p.id)!=='stop'&&(S.tb!=='meet'||!inMeet(p.id))&&(!q||(p.n+p.u+(p.g||'')).toLowerCase().includes(q))).sort((a,b)=>(last(a.id)<last(b.id)?1:-1)).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${esc(p.g||p.src)}</span>${btn('rowput','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">名單裡沒有符合的人，可以在上面直接新增。</p>'};
 
 /* ---------- 組織圖：每個人記 org={up,side} ---------- */
@@ -340,12 +376,13 @@ ${S.mv?`<section class="empty"><p>要把 <b>${esc(P.get(S.mv)?.n)}</b> 放在哪
 <p class="mut">實線是已成為夥伴，虛線是還在談或規劃中的人。點 ＋ 新增，點名字可以換位置。</p>
 ${O.wait.length?`<h2>還沒排位置</h2><div>${O.wait.map(i=>`<div class="li">${nameB(P.get(i))}${btn('mv','安排位置','',`data-id="${esc(i)}"`)}</div>`).join('')}</div>`:''}`}
 const place=(id,up,side)=>{const old=structuredClone(acts[id]);edit(id,a=>a.org={up,side});S.mv=S.slot=S.sheet=null;toast(`${P.get(id).n} 已放到${up==='me'?'我':P.get(up).n}的${side==='L'?'左':'右'}線`,()=>{old?acts[id]=old:delete acts[id];save('act',id)})};
-const slotRows=()=>{const O=orgMap(),q=S.sq.trim().toLowerCase(),k={partner:0,biz:1,sale:2,pool:3,hold:4};return[...P.values()].filter(p=>!O.placed.has(p.id)&&stage(p.id)!=='stop'&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).sort((a,b)=>k[stage(a.id)]-k[stage(b.id)]).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${STAGE[stage(p.id)]}</span>${btn('put','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">名單裡沒有符合的人，可以在上面直接新增。</p>'};
+const slotRows=()=>{const O=orgMap(),q=S.sq.trim().toLowerCase(),k={partner:0,biz:1,sale:2,pool:3,hold:4};return[...P.values()].filter(p=>!O.placed.has(p.id)&&!['stop','self'].includes(stage(p.id))&&(!q||(p.n+p.u+p.g).toLowerCase().includes(q))).sort((a,b)=>k[stage(a.id)]-k[stage(b.id)]).slice(0,30).map(p=>`<div class="li"><b style="flex:1;overflow-wrap:anywhere">${esc(p.n)}${at(p)}</b><span class="mut">${STAGE[stage(p.id)]}</span>${btn('put','選這位','',`data-id="${esc(p.id)}"`)}</div>`).join('')||'<p class="mut">名單裡沒有符合的人，可以在上面直接新增。</p>'};
 
 function vDlg(){
   const head=t=>`<div class="row sp"><h2 style="overflow-wrap:anywhere;flex:1">${t}</h2>${btn('close','關閉')}</div>`;
   if(S.sheet==='paste')return head('新增名單')+`<h3>自己新增一位</h3><form id="nf" class="stack"><label>姓名<input id="o-n" data-f="one" data-k="n" required value="${esc(S.one.n)}" autocomplete="off"></label><div class="two"><label>族群<input id="o-g" data-f="one" data-k="g" list="gl" value="${esc(S.one.g)}" placeholder="例如 高中同學"></label><label>居住地<input id="o-loc" data-f="one" data-k="loc" value="${esc(S.one.loc)}"></label><label>邀約等級<select id="o-lv" data-f="one" data-k="lv">${opt('','未設定',S.one.lv||'')}${Object.entries(LV).map(([k,t])=>opt(k,t,S.one.lv)).join('')}</select></label></div><div class="row"><button class="p" value="more">儲存，再加一位</button><button value="info">儲存並填客戶資訊</button></div></form><hr><h3>一次新增多位</h3><label>貼上姓名，一行一個<textarea id="pt" data-f="paste" rows="7">${esc(S.paste)}</textarea></label><label>族群（可以之後再分）<input id="pg" data-f="pg" value="${esc(S.pg)}" list="gl"></label><div>${btn('padd','加入名單','p')}</div><hr><h3>從 FB／IG 匯入</h3>${guide}<div>${btn('file','選擇匯出檔')}</div>`;
   if(S.sheet==='import'){const o=S.imp;if(o.busy)return head('讀取檔案中');
+    if(o.merge){const n=o.merge.people.filter(p=>![...P.values()].some(x=>x.n===p.n)).length;return head('加入舊表資料')+`<p>${esc(o.merge.note)}</p><p>會新增 <b>${n}</b> 人，另外 ${o.merge.people.length-n} 人已經在名單裡，會補上紀錄。現有的資料不會被刪除或蓋掉。</p><div>${btn('merge','加入','p')}</div>`}
     if(o.backup)return head('還原備份')+`<p>這份備份有 ${(o.backup.people||[]).length} 人。還原會取代目前的 ${P.size} 人和所有紀錄。</p><div>${btn('restore','確認還原','d')}</div>`;
     const ig=igList();if(!o.fb.length&&!ig.length&&!o.ing.length)return head('讀不到名單')+`<p>${o.bad?esc(o.bad)+' 無法讀取。':''}檔案裡沒有找到好友名單。請確認匯出時格式選的是 JSON，並且有勾選「朋友」或「粉絲和追蹤中」。</p><div>${btn('file','重新選檔','p')}</div>`;
     const l=[...o.fb.slice(0,4),...ig.slice(0,4)];
@@ -362,7 +399,7 @@ function vDlg(){
   const fld=(k,l,r)=>`<label>${l}${r?`<textarea id="x-${k}" rows="${r}" data-f="act" data-k="${k}" ${D}>${esc(a[k])}</textarea>`:`<input id="x-${k}" data-f="act" data-k="${k}" ${D} value="${esc(a[k])}">`}</label>`;
   return head(esc(p.n)+at(p))+tags(p)+`<div class="two"><label>姓名<input id="b-n" data-f="base" data-k="n" ${D} value="${esc(p.n)}"></label><label>族群<input id="b-g" list="gl" data-f="base" data-k="g" ${D} value="${esc(p.g)}"></label><label>邀約等級<select id="b-lv" data-f="base" data-k="lv" ${D}>${opt('','未設定',p.lv)}${Object.entries(LV).map(([k,x])=>opt(k,x,p.lv)).join('')}</select></label><label>狀態<select id="stg" data-f="stage" ${D}>${Object.entries(STAGE).map(([k,x])=>opt(k,x,st)).join('')}</select></label><label>ABC／約見日期<input id="x-appt" type="date" data-f="act" data-k="appt" ${D} value="${esc(a.appt)}"></label></div>
 <hr><h3>記錄今天的互動</h3>${logBox(p.id,t)}
-<hr><h3>客戶資訊</h3>${infoF(p)}<h3>事業與產品需求</h3>${fld('sat','現況滿意度')}${fld('plan','未來規劃',2)}${fld('need','產品需求',2)}
+<hr><h3>客戶資訊</h3>${infoF(p)}<h3>事業與產品需求</h3>${fld('sat','現況滿意度')}${a.plan?fld('plan','未來規劃',2):''}${fld('need','產品需求',2)}
 ${['biz','partner'].includes(st)||a.steps?`<hr><h3>談制度進度</h3>${fld('up','這次搭配的上線（A）')}${steps(p.id)}`:''}
 <hr><div class="row sp"><h3>購買與回訪</h3>${btn('order','新增購買','',D)}</div>${orders(p.id)}
 ${fld('ibv','家中可轉移消費（iBV）')}${fld('like','喜歡的 BV 商品')}${fld('ref','身邊潛在名單',2)}
@@ -397,7 +434,7 @@ function render(){
   status()}
 let tt;function toast(m,u){const e=$('toast');clearTimeout(tt);e.innerHTML=`<span style="padding-block:8px">${esc(m)}</span>${u?'<button type="button">復原</button>':''}`;e.hidden=false;if(u)e.querySelector('button').onclick=()=>{u();e.hidden=true;render()};tt=setTimeout(()=>e.hidden=true,6000)}
 const armed=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;return false};
-const setStage=(id,k)=>{const old=structuredClone(acts[id]);edit(id,a=>{a.stage=k;if(k==='hold')a.until=add(today(),60);else delete a.until});toast(`${P.get(id).n}：${STAGE[k]}${k==='hold'?'，60 天後回到名單':''}`,()=>{old?acts[id]=old:delete acts[id];save('act',id)})};
+const setStage=(id,k)=>{const old=structuredClone(acts[id]);edit(id,a=>{a.stage=k;if(k==='partner')a.pd??=today();if(k==='hold')a.until=add(today(),60);else delete a.until});toast(`${P.get(id).n}：${STAGE[k]}${k==='hold'?'，60 天後回到名單':''}`,()=>{old?acts[id]=old:delete acts[id];save('act',id)})};
 const setDay=(d,p)=>{days[d]={...days[d],p};save('days',d)};
 const togg=(l,k)=>l.includes(k)?l.filter(x=>x!==k):[...l,k];
 
@@ -414,6 +451,12 @@ const ACT={
   padd(){const n=addPeople(S.paste.split(/\n/).map(x=>({n:x.trim(),src:'手動'})),S.pg.trim());S.paste='';S.sheet=null;toast(`已加入 ${n} 人`)},
   mutual(b){S.mutual=b.checked},
   imp(){const o=S.imp,n=addPeople([...o.fb.map(n=>({n,src:'FB'})),...igList().map(u=>({n:u,u,src:'IG'}))]);S.imp=null;S.sheet=null;S.tab='list';toast(`已匯入 ${n} 人`)},
+  merge(){const j=S.imp.merge,by=new Map([...P.values()].map(p=>[p.n,p]));let n=0;
+    addPeople(j.people.filter(p=>!by.has(p.n)).map(p=>(n++,{n:p.n,src:p.src||'手動'})));for(const p of P.values())if(!by.has(p.n))by.set(p.n,p);
+    for(const x of j.people){const p=by.get(x.n);base(p.id,{g:p.g||x.g||'',loc:p.loc||x.loc||''});if(!x.a)continue;
+      edit(p.id,a=>{for(const[k,v]of Object.entries(x.a)){if(Array.isArray(v)){const have=new Set((a[k]||[]).map(o=>o.id));a[k]=[...(a[k]||[]),...v.filter(o=>!have.has(o.id))]}else if(k==='steps')a.steps={...v,...a.steps};else a[k]??=v}})}
+    for(const[k,v]of Object.entries(j.days||{})){const c=structuredClone(days[k]||{});if(v.r){const have=new Set((c.r||[]).map(o=>o.id));c.r=[...(c.r||[]),...v.r.filter(o=>!have.has(o.id))]}if(v.v)c.v={...v.v,...c.v};days[k]=c;save('days',k)}
+    S.imp=null;S.sheet=null;S.tab='table';S.ord=null;toast(`已加入舊表資料，新增 ${n} 人`)},
   restore(b){if(!armed(b,'再按一次，取代目前資料'))return false;const j=S.imp.backup;remove([...P.keys()]);
     for(const c of Object.keys(roster)){delete roster[c];save('roster',c)}for(const d of Object.keys(days)){delete days[d];save('days',d)}
     (j.people||[]).forEach((p,i)=>{const c='c'+String(Math.floor(i/CH)).padStart(3,'0');(roster[c]??={p:[]}).p.push(p);save('roster',c)});
@@ -434,8 +477,9 @@ const ACT={
   seg(b){S.seg=b.dataset.s},stage(b){setStage(b.dataset.id,b.dataset.k)},
   step(b){edit(b.dataset.id,a=>{a.steps={...a.steps};a.steps[b.dataset.k]?delete a.steps[b.dataset.k]:a.steps[b.dataset.k]=today()})},
   names(){const m=matchNames(S.names);if(!m.size){toast('還沒有找到可以補的名字');return false}m.forEach((n,i)=>base(i,{n}));S.names='';S.sheet=null;const k=noName().length;toast(`已補上 ${m.size} 人的名字，${k?'還有 '+k+' 人沒有名字':'全部完成'}`,()=>m.forEach((n,i)=>base(i,{n:P.get(i).u})))},
-  tb(b){S.tb=b.dataset.k;S.ord=null;S.tq='';S.keep=0},row(){S.sq='';S.sheet='row'},rowput(b){addRow(b.dataset.id)},
-  rowdel(b){if(!armed(b,'再按刪除'))return false;const id=b.dataset.id,f=TB[S.tb].f,old=structuredClone(acts[id]);edit(id,a=>a[f]=a[f].filter(o=>o.id!==b.dataset.r));toast('已刪除這一列',()=>{acts[id]=old;save('act',id)})},
+  tb(b){S.tb=b.dataset.k;S.ord=null;S.tq='';S.keep=0},tg(b){S.tg=b.dataset.k;S.tb=S.tg==='c'?'meet':'ibv';S.ord=null;S.tq='';S.keep=0},yr(b){S.yr+=+b.dataset.n},
+  row(){if(TB[S.tb].own)return addOwn();S.sq='';S.sheet='row'},rowput(b){addRow(b.dataset.id)},
+  rowdel(b){if(!armed(b,'再按刪除'))return false;const id=b.dataset.id,f=TB[S.tb].f;if(TB[S.tb].own){const old=days[id];days[id]={r:old.r.filter(o=>o.id!==b.dataset.r)};save('days',id);toast('已刪除這一列',()=>{days[id]=old;save('days',id)});return}const old=structuredClone(acts[id]);edit(id,a=>a[f]=a[f].filter(o=>o.id!==b.dataset.r));toast('已刪除這一列',()=>{acts[id]=old;save('act',id)})},
   slot(b){const{up,side}=b.dataset;if(S.mv)return place(S.mv,up,side);S.slot={up,side};S.sq='';S.sheet='slot'},
   put(b){place(b.dataset.id,S.slot.up,S.slot.side)},
   node(b){S.nid=b.dataset.id;S.sheet='node'},nodeok(b){S.sheet=null;setStage(b.dataset.id,'partner')},
@@ -453,7 +497,7 @@ addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='rf'){const n=$('r-n').value.trim();if(!n)return;if([...P.values()].some(p=>p.n===n))return toast(`${n} 已經在名單裡，請從上面選`);
     addPeople([{n,src:'手動'}]);document.activeElement?.blur();addRow([...P.values()].find(p=>p.n===n&&p.src==='手動').id);render();return}
   if(e.target.id==='sf'){const n=$('s-n').value.trim(),st=$('s-s').value;if(!n)return;if([...P.values()].some(p=>p.n===n))return toast(`${n} 已經在名單裡，請從下面選`);
-    addPeople([{n,src:'手動'}]);const p=[...P.values()].find(p=>p.n===n&&p.src==='手動');edit(p.id,a=>a.stage=st);document.activeElement?.blur();place(p.id,S.slot.up,S.slot.side);render();return}
+    addPeople([{n,src:'手動'}]);const p=[...P.values()].find(p=>p.n===n&&p.src==='手動');edit(p.id,a=>{a.stage=st;if(st==='partner')a.pd=today()});document.activeElement?.blur();place(p.id,S.slot.up,S.slot.side);render();return}
   if(e.target.id==='nf'){const o=S.one,n=(o.n||'').trim();if(!n)return;
     if([...P.values()].some(p=>p.n===n&&p.src==='手動'))return toast(`${n} 已經在名單裡，同名的人請加註區分`);
     addPeople([{n,src:'手動'}],(o.g||'').trim());const p=[...P.values()].find(p=>p.n===n&&p.src==='手動');base(p.id,{loc:(o.loc||'').trim(),lv:o.lv||''});
@@ -464,6 +508,7 @@ addEventListener('submit',e=>{e.preventDefault();
 addEventListener('input',e=>{const x=e.target,f=x.dataset?.f,v=x.value,D=x.dataset;if(!f||!ready)return;
   if(f==='q'||f==='fg'||f==='fl'||f==='fs'){S[f]=v;S.show=80;$('rows').innerHTML=rows()}
   else if(f==='cell'){setCell(x);tLive(x);dirty=true}
+  else if(f==='perf'){setPerf(x);dirty=true}
   else if(f==='rq'){S.sq=v;$('rr').innerHTML=rowPick()}
   else if(f==='tq'){S.tq=v;render()}
   else if(f==='sq'){S.sq=v;$('sr').innerHTML=slotRows()}
